@@ -1,0 +1,16 @@
+{
+  "name": "founder-story",
+  "owner": {
+    "name": "Purely Personal"
+  },
+  "metadata": {
+    "description": "Purely Personal’s founder video editing plugin for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "founder-story-editor",
+      "source": "./plugins/founder-story-editor",
+      "description": "Edit and score founder-led films using Purely Personal or client branding."
+    }
+  ]
+}

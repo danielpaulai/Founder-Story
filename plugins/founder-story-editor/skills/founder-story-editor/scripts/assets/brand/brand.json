@@ -1,0 +1,22 @@
+{
+ "_about": "Purely Personal visual identity for video (Brand OS, Danny 25 Oct 2026). One source for the end card and the skills.",
+ "red": "#E90D41",
+ "black": "#0F0F10",
+ "ink": "#1A1A1A",
+ "cream": "#FAF8F4",
+ "silver": "#B8BEC1",
+ "grey": "#6B7075",
+ "good": "#1E7F43",
+ "heading_font": "Rethink Sans",
+ "heading_weight": 800,
+ "body_font": "Inter",
+ "handle": "@danielpaul.ai",
+ "rules": [
+  "one red focal point per section",
+  "headlines Rethink Sans 800",
+  "cream main background, black for one dark band",
+  "no gold, no blue/purple tech gradients, no robot or glowing-brain imagery",
+  "body text never red",
+  "two typefaces at most (Rethink Sans, Inter); mock app screens may use the app's own font"
+ ]
+}

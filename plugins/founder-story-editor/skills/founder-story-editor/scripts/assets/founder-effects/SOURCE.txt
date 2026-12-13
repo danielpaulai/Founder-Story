@@ -1,0 +1,5 @@
+PP-HumanSeg model from OpenCV Zoo / PaddleSeg
+https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/human_segmentation_pphumanseg
+Original filename: human_segmentation_pphumanseg_2023mar.onnx
+SHA-256: 552d8a984054e59b5d773d24b9b12022b22046ceb2bbc4c9aaeaceb36a9ddf24
+The LICENSE in this directory accompanies the original model.

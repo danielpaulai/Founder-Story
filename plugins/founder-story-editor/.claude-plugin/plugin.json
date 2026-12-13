@@ -1,0 +1,15 @@
+{
+  "name": "founder-story-editor",
+  "displayName": "Founder Story Editor",
+  "version": "1.10.0",
+  "description": "Edit founder films in Claude Code with brand profiles, six Rec.709 looks, a choice of Classic or Headline Cut, moving B-roll, shot discovery, stabilization, editable subtitles and sound design.",
+  "author": {
+    "name": "Danny Paul"
+  },
+  "keywords": [
+    "video-editing",
+    "founder-stories",
+    "b-roll",
+    "branding"
+  ]
+}
