@@ -13,7 +13,7 @@ FILES = {"mark": "assets/mark.png", "inter": "assets/classroom/inter-latin.woff2
          "laptop": "assets/classroom/raw-laptop.webp", "return": "assets/classroom/cut-return.webp",
          "installshot": "assets/classroom/install.webp", "reviewshot": "assets/classroom/export-in-chrome.webp",
          "classicposter": "assets/classroom/cut-opening.webp", "headlineposter": "assets/classroom/headline-cut-poster.webp",
-         "luts": "assets/map/founder-lut-portraits.webp", "finalposter": "assets/examples/finland-poster.webp",
+         "luts": "assets/map/founder-lut-portraits.webp", "finalposter": "assets/examples/finland-headline-poster.webp",
          "practicevtt": "assets/classroom/exercise.vtt", "finalvtt": "assets/examples/finland.vtt"}
 MIME = {".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".vtt": "text/vtt"}
 PROMPT = """/founder-story-editor:edit Use founder-take.mp4, first-post-broll.mp4 and founder.srt in this folder. Make “My first post” as an 8.4-second vertical film. Start on Danny. Cut to the laptop at 00:03.33 on “Then I put my first post.” Return to Danny at 00:05.50 for “Then someone gave me a chance to be a speaker.”
@@ -35,9 +35,9 @@ def page(public, version, online):
                   kit="/downloads/students.zip" if online else ORIGIN+"/downloads/students.zip",
                   classicvideo="/assets/classroom/classic.mp4" if online else "Style previews/Classic.mp4",
                   headlinevideo="/assets/classroom/headline-cut.mp4" if online else "Style previews/Headline Cut.mp4",
-                  finalvideo="/assets/examples/finland-cinematic.mp4" if online else "Finished films/finland.mp4",
-                  headlinefilm="/assets/examples/finland-headline.mp4" if online else "Finished films/finland-headline.mp4",
-                  master="/assets/examples/finland-master.mp4" if online else "Finished films/finland.mp4",
+                  finalvideo="/assets/examples/finland-headline.mp4" if online else "Finished films/finland-headline.mp4",
+                  classicfilm="/assets/examples/finland-cinematic.mp4" if online else "Finished films/finland.mp4",
+                  master="/assets/examples/finland-headline-master.mp4" if online else "Finished films/finland-headline.mp4",
                   download='download="Starting over in Finland.mp4"' if online else 'target="_blank" rel="noopener"',
                   downloadname="Download the 1080p film" if online else "Open the included MP4")
     template = (HERE / "student.html").read_text().replace("@@css@@", values["css"]).replace("@@js@@", values["js"])
