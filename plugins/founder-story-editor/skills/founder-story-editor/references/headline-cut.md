@@ -7,7 +7,7 @@ python3 scripts/edit.py style PROJECT --variation headline-cut --logo off
 python3 scripts/edit.py opening PROJECT --text "My first post had no plan." --seconds 2.75
 ```
 
-The opening uses the selected brand’s headline font on one contrasting rounded card. Captions build in time with the transcript. A smaller accent-colored lead sits above a larger white uppercase payoff. Both lines center on the picture. Use a short truthful opening the viewer can understand without knowing the founder. If no headline has been approved, leave the card off.
+The opening uses the selected brand’s headline font on one contrasting rounded card. Captions build in time with the transcript. A 72 px accent-coloured lead sits above a 117 px white uppercase payoff on the 1080 × 1920 canvas. Long lines advance to the next group at its spoken word. The upper card starts at 84 px and fits the approved headline to two lines. Both lines center on the picture. Use a short truthful opening the viewer can understand without knowing the founder. If no headline has been approved, leave the card off.
 
 An explicit numbered point can carry a small number above the words. An ordinary phrase such as “my first post” receives ordinary subtitles. A vertical video insert can fill the screen. A landscape insert with default full framing keeps all its edges above the captions, on a darkened moving copy of the same shot. A directed crop or an explicit split, inset or window keeps the editor’s framing choice.
 

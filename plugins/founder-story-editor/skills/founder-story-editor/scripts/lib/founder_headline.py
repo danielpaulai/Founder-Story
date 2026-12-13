@@ -95,6 +95,17 @@ def lettering(text, font_data, role, point, weight, color, width, slant=False, a
     return layer
 
 
+def current_line(words, visible, font, room):
+    """Reveal each word at its timestamp and page a long line before its type has to shrink."""
+    first = 0
+    for end in range(1, len(words) + 1):
+        if end > first + 1 and font.getlength(" ".join(words[first:end])) > room:
+            if visible < end:
+                return " ".join(words[first:visible]), " ".join(words[first:end - 1])
+            first = end - 1
+    return " ".join(words[first:visible]), " ".join(words[first:])
+
+
 def caption(image, profile, assets, text, y, hot):
     words = text.split()
     if hot < 0 or not words:
@@ -103,7 +114,6 @@ def caption(image, profile, assets, text, y, hot):
     # Keep the last phrase prominent; a one-word interjection can fill the headline.
     lead, punch = words[:split], words[split:]
     count = min(len(words), hot + 1)
-    shown_lead, shown_punch = lead[:count], punch[:max(0, count - split)]
     width = styles.CAPTION_WIDTH - 8
     center = image.width // 2
     y = min(styles.TEXT_BOTTOM - 105, max(styles.TEXT_TOP + 145, y - 45))
@@ -114,15 +124,16 @@ def caption(image, profile, assets, text, y, hot):
     number = list_number(text)
     heading = assets.get("heading.ttf")
     if number:
-        put(lettering(number, heading, "heading", 37, 800, "white", width), y - 101)
-    if shown_lead:
-        lead_line = " ".join(shown_lead)
-        put(lettering(lead_line, heading, "heading", 60, 780, profile["accent"],
-                      width, slant=True, all_text=" ".join(lead)), y - 33)
-    if shown_punch:
-        full = " ".join(punch).upper()
-        put(lettering(" ".join(shown_punch).upper(), heading, "heading", 101, 850,
-                      "white", width, all_text=full), y + (42 if lead else 0))
+        put(lettering(number, heading, "heading", 42, 800, "white", width), y - 116)
+    if lead:
+        line, full = current_line(lead, min(count, split), face(heading, "heading", 72, 780), width - 25)
+        put(lettering(line, heading, "heading", 72, 780, profile["accent"],
+                      width, slant=True, all_text=full), y - 40)
+    if count > split:
+        upper = [w.upper() for w in punch]
+        line, full = current_line(upper, count - split, face(heading, "heading", 117, 850), width - 12)
+        put(lettering(line, heading, "heading", 117, 850, "white", width, all_text=full),
+            y + (45 if lead else 0))
 
 
 def evidence_shots(shots):

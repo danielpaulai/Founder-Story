@@ -27,3 +27,5 @@ Run `/founder-story-editor:sfx` with a project and a visible action. The editor 
 Student sessions offer Classic and Headline Cut. Headline Cut combines an accent card with progressively revealed uppercase payoffs. Story Collage stays selectable on existing projects. Preview the three newer creative looks, Stock 500T, Rich Slide and Mono Silver, on the same frame as the three house looks. Apply a camera-appropriate display transform before using them on log or HDR sources.
 
 Use `/founder-story-editor:shot-finder` for shot boundaries and possible repeated B-roll, `/founder-story-editor:stabilize` for handheld inserts and `/founder-story-editor:caption-handoff` for ASS or WebVTT subtitles. The editor uses FFmpeg, dHash and pysubs2. Sources and licences are in the installed skill assets.
+
+Use `/founder-story-editor:cinema` to preview a Cinema Print finish and export the film with the chosen look, grade, camera moves and mix. Headline Cut uses a larger foreground hook and word-timed subtitle groups.

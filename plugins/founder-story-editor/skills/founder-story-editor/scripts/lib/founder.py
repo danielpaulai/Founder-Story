@@ -624,7 +624,7 @@ def parser():
     opening_parser(sub)
     p = sub.add_parser("match-color", help="balance each shot against the interview before its LUT")
     p.add_argument("project")
-    p.add_argument("--finish", choices=["natural", "cinematic"], help="shared finish after the selected LUT")
+    p.add_argument("--finish", choices=["natural", "cinematic", "cinema-print"], help="shared finish after the selected LUT")
     p.add_argument("--strength", type=float, help="0 disables matching, 1 uses the full correction")
     p.add_argument("--at", type=float, help="choose the interview reference frame in seconds")
     p.add_argument("--neutral", nargs=4, type=float, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"), help="optional neutral patch in the original reference frame, using fractions")

@@ -40,13 +40,13 @@ def plate(text, top=DEFAULT_TOP, logo=False, variation="classic", profile=None, 
         if profile is None or brand_assets is None:
             profile, brand_assets = brands.unpack(brands.builtin())
         from .founder_headline import foreground
-        start_size = 72
+        start_size = 84
     elif variation == "story-collage":
         from .founder_collage import face as collage_font
     else:
         assets = {"body.ttf": (brands.HOUSE / "founder-fonts/Inter.ttf").read_bytes()}
     words = text.split()
-    width = styles.TEXT_RIGHT - styles.TEXT_LEFT - 36
+    width = 680 if variation == "headline-cut" else styles.TEXT_RIGHT - styles.TEXT_LEFT - 36
     for size in range(start_size, 27, -2):
         if variation == "story-collage":
             face = collage_font(size)
@@ -74,7 +74,7 @@ def plate(text, top=DEFAULT_TOP, logo=False, variation="classic", profile=None, 
     y = max(round(top * SIZE[1]), styles.TEXT_TOP + (105 if logo else 0))
     if variation == "headline-cut":
         height = size + 8
-        card_width = max(SIZE[0] * .52, max(draw.textlength(line, font=face) for line in lines) + 44)
+        card_width = max(SIZE[0] * .61, max(draw.textlength(line, font=face) for line in lines) + 44)
         draw.rounded_rectangle((center - card_width / 2, y, center + card_width / 2,
                                 y + len(lines) * height + 12), radius=16, fill=profile["accent"])
         text_color = foreground(profile["accent"])

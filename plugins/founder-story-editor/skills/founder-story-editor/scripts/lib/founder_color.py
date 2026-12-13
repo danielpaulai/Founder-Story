@@ -90,7 +90,17 @@ def normalization(source):
 
 
 def finish(state):
-    if state.get("color_match", {}).get("finish") == "cinematic":
+    selected = state.get("color_match", {}).get("finish")
+    if selected == "cinema-print":
+        # Working in limited-range Rec.709 luma keeps the neutral axis and skin hue stable.
+        # Map 16/54/128/177/209/235 to 18/49/128/181/208/230 with continuous slopes.
+        curve = ("if(lte(val,16),18,if(lt(val,54),18+(val-16)*31/38,"
+                 "if(lt(val,128),49+(val-54)*79/74,if(lt(val,177),128+(val-128)*53/49,"
+                 "if(lt(val,209),181+(val-177)*27/32,min(230,208+(val-209)*22/26))))))")
+        return ("scale=out_color_matrix=bt709:out_range=tv,format=yuv444p,"
+                f"lutyuv=y='{curve}':u='128+(val-128)*0.97':v='128+(val-128)*0.97',"
+                "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709")
+    if selected == "cinematic":
         return "curves=all='0/0.009 0.12/0.103 0.48/0.49 0.74/0.765 0.92/0.915 1/0.978',eq=saturation=0.97"
     return ""
 
