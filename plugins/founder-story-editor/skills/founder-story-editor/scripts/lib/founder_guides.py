@@ -20,10 +20,9 @@ def documents():
     folder = ASSETS / "founder-guides"
     fonts = ASSETS / "brand" / "founder-fonts"
     styles = (folder / "session.css").read_text(encoding="utf-8")
-    for token, name in (("{{FONT}}", "RethinkSans"), ("{{BODY_FONT}}", "Inter")):
-        styles = styles.replace(token, data_url(fonts / (name + ".ttf"), "font/ttf"))
-        licence = (fonts / (name + "-OFL.txt")).read_text(encoding="utf-8")
-        styles = f"/* {licence} */\n{styles}"
+    styles = styles.replace("{{FONT}}", data_url(fonts / "RethinkSans.ttf", "font/ttf"))
+    licence = (fonts / "RethinkSans-OFL.txt").read_text(encoding="utf-8")
+    styles = f"/* {licence} */\n{styles}"
     common = {"{{CSS}}": styles, "{{JS}}": (folder / "session.js").read_text(encoding="utf-8"),
               "{{LOGO}}": data_url(ASSETS / "brand" / "logo-mark.png", "image/png")}
     media = {"INTERVIEW": ("interview.jpg", "image/jpeg"), "DETAIL": ("detail.jpg", "image/jpeg"),

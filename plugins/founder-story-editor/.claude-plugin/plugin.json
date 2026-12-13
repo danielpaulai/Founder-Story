@@ -1,8 +1,8 @@
 {
   "name": "founder-story-editor",
   "displayName": "Founder Story Editor",
-  "version": "1.10.1",
-  "description": "Edit founder films in Claude Code with brand profiles, six Rec.709 looks and a Cinema Print finish, a choice of Classic or Headline Cut, moving B-roll, shot discovery, stabilization, editable subtitles and sound design.",
+  "version": "1.10.2",
+  "description": "Edit founder films in Claude Code with Purely Personal Rethink Sans or client fonts, six Rec.709 looks and a Cinema Print finish, a choice of Classic or Headline Cut, moving B-roll, shot discovery, stabilization, editable subtitles and sound design.",
   "author": {
     "name": "Danny Paul"
   },

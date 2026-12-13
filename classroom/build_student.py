@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 ORIGIN = "https://purely-personal-founder-editor.vercel.app"
-FILES = {"mark": "assets/mark.png", "inter": "assets/classroom/inter-latin.woff2", "rethink": "assets/classroom/rethink-latin.woff2",
+FILES = {"mark": "assets/mark.png", "rethink": "assets/classroom/rethink-latin.woff2",
          "portrait": "assets/classroom/practice-founder-portrait.webp", "opening": "assets/classroom/cut-opening.webp",
          "laptop": "assets/classroom/raw-laptop.webp", "return": "assets/classroom/cut-return.webp",
          "installshot": "assets/classroom/install.webp", "reviewshot": "assets/classroom/export-in-chrome.webp",
@@ -19,7 +19,7 @@ MIME = {".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".vt
 PROMPT = """/founder-story-editor:edit Use founder-take.mp4, first-post-broll.mp4 and founder.srt in this folder. Make “My first post” as an 8.4-second vertical film. Start on Danny. Cut to the laptop at 00:03.33 on “Then I put my first post.” Return to Danny at 00:05.50 for “Then someone gave me a chance to be a speaker.”
 Use Purely Personal, Clean Daylight, a chest-up interview crop and STYLE. Keep his voice continuous and centered subtitles inside the vertical safe area. Voice only, logo off. Work offline. Export the MP4 and give me its path."""
 STYLES = {"promptclassic": "Classic with compact centered captions",
-          "promptheadline": "Headline Cut with the top card “My first post had no plan.”, larger word-timed subtitles and the Cinema Print finish"}
+          "promptheadline": "Headline Cut with the top card “My first post had no plan.”, larger word-timed Rethink Sans subtitles and the Cinema Print finish"}
 
 
 def page(public, version, online):

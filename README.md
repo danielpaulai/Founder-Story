@@ -1,6 +1,6 @@
 # Founder Story Editor
 
-Purely Personal’s Claude Code plugin turns a founder interview and moving B-roll into a vertical film. It includes two teaching styles, six colour looks, a Cinema Print finish, larger word-timed subtitles in Headline Cut, editable caption files, dialogue cleanup and a music and sound-effects workflow.
+Purely Personal’s Claude Code plugin turns a founder interview and moving B-roll into a vertical film. It includes two teaching styles, six colour looks, a Cinema Print finish, Rethink Sans titles and subtitles, with larger word-timed text and real italic leads in Headline Cut, editable caption files, dialogue cleanup and a music and sound-effects workflow.
 
 ## Install inside Claude Code
 

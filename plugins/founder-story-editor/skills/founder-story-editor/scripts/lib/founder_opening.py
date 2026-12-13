@@ -36,15 +36,15 @@ def plate(text, top=DEFAULT_TOP, logo=False, variation="classic", profile=None, 
     art = Image.new("RGBA", SIZE)
     draw = ImageDraw.Draw(art)
     start_size = 56
+    if variation != "story-collage" and (profile is None or brand_assets is None):
+        profile, brand_assets = brands.unpack(brands.builtin())
     if variation == "headline-cut":
-        if profile is None or brand_assets is None:
-            profile, brand_assets = brands.unpack(brands.builtin())
         from .founder_headline import foreground
         start_size = 84
     elif variation == "story-collage":
         from .founder_collage import face as collage_font
     else:
-        assets = {"body.ttf": (brands.HOUSE / "founder-fonts/Inter.ttf").read_bytes()}
+        role = "heading" if "heading.ttf" in brand_assets else "body"
     words = text.split()
     width = 680 if variation == "headline-cut" else styles.TEXT_RIGHT - styles.TEXT_LEFT - 36
     for size in range(start_size, 27, -2):
@@ -53,7 +53,7 @@ def plate(text, top=DEFAULT_TOP, logo=False, variation="classic", profile=None, 
         elif variation == "headline-cut":
             face = brands.font(brand_assets, "heading", size, 800)
         else:
-            face = brands.font(assets, "body", size, 760)
+            face = brands.font(brand_assets, role, size, 760)
         measure = lambda s: draw.textlength(s, font=face)
         if measure(text) <= width:
             lines = [text]
@@ -126,7 +126,7 @@ def compare(directory, state, candidates, frame, at, top):
     thumb = (324, 576)
     sheet = Image.new("RGB", (len(options) * 344 + 20, 649), "#172322")
     label = ImageDraw.Draw(sheet)
-    face = brands.font({"body.ttf": (brands.HOUSE / "founder-fonts/Inter.ttf").read_bytes()}, "body", 23, 720)
+    face = brands.font(assets, "body", 23, 720)
     for i, option in enumerate(options):
         preview = picture.convert("RGBA")
         presentation = state.get("presentation", {})
@@ -163,7 +163,7 @@ def set_opening(state, args):
     presentation = state.get("presentation", {})
     variation = presentation.get("variation", "classic")
     profile, assets = (brands.selected(Path(args.project).expanduser(), state)
-                       if variation == "headline-cut" and state.get("brand") else (None, None))
+                       if variation != "story-collage" and state.get("brand") else (None, None))
     plate(text, top, presentation.get("logo", True), variation, profile, assets)
     state["opening_hook"] = {"text": text, "seconds": seconds, "top": top}
     effects = state.get("subject")

@@ -44,11 +44,10 @@ HOUSE_FILES = (
     "brand.json",
     "logo-mark.png",
     "founder-fonts/RethinkSans.ttf",
-    "founder-fonts/Inter.ttf",
+    "founder-fonts/RethinkSans-Italic.ttf",
     "founder-fonts/Manrope.ttf",
     "founder-fonts/Manrope-OFL.txt",
     "founder-fonts/RethinkSans-OFL.txt",
-    "founder-fonts/Inter-OFL.txt",
 )
 
 

@@ -14,7 +14,7 @@ from PIL import Image, ImageFont
 HOUSE = Path(__file__).resolve().parents[1] / "assets" / "brand"
 HOUSE_ID = "purely-personal"
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
-ASSETS = {"logo.png", "heading.ttf", "body.ttf", "heading-license.txt", "body-license.txt"}
+ASSETS = {"logo.png", "heading.ttf", "heading-italic.ttf", "body.ttf", "heading-license.txt", "body-license.txt"}
 LIMIT = 16 * 1024 * 1024
 
 
@@ -73,7 +73,7 @@ def validate(profile, assets):
         raise ValueError("Keep the caption voice notes under 2000 characters.")
     if set(assets) - ASSETS:
         raise ValueError("Unexpected brand asset.")
-    for name in ("heading.ttf", "body.ttf"):
+    for name in ("heading.ttf", "heading-italic.ttf", "body.ttf"):
         if name in assets:
             ImageFont.truetype(io.BytesIO(assets[name]), 24)
     if "logo.png" in assets:
@@ -133,9 +133,12 @@ def builtin():
         body_weight=400,
     )
     assets = {"logo.png": (HOUSE / "logo-mark.png").read_bytes()}
-    for role, name in (("heading", "RethinkSans"), ("body", "Inter")):
-        assets[role + ".ttf"] = (fonts / (name + ".ttf")).read_bytes()
-        assets[role + "-license.txt"] = (fonts / (name + "-OFL.txt")).read_bytes()
+    upright = (fonts / "RethinkSans.ttf").read_bytes()
+    licence = (fonts / "RethinkSans-OFL.txt").read_bytes()
+    for role in ("heading", "body"):
+        assets[role + ".ttf"] = upright
+        assets[role + "-license.txt"] = licence
+    assets["heading-italic.ttf"] = (fonts / "RethinkSans-Italic.ttf").read_bytes()
     return pack(profile, assets)
 
 

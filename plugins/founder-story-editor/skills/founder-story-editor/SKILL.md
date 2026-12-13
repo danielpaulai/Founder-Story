@@ -9,6 +9,8 @@ On a new Claude Code workstation, run `/founder-story-editor:setup` once to prep
 
 For a visual walkthrough, share the [interactive workflow map](https://purely-personal-founder-editor.vercel.app/map). The Claude Code command `/founder-story-editor:map` can link directly to a stage.
 
+Purely Personal uses Rethink Sans for both the opening title and subtitles. Headline Cut pairs a Rethink Sans italic lead with upright bold payoffs. On a new edit of an older Purely Personal project, run `brand-use PROJECT purely-personal` to refresh its pinned fonts before previewing. For client projects, use the client’s selected kit.
+
 ## Session workbooks
 
 When asked for the pre-session or during-session document, provide the corresponding original HTML workbook. For both, run `python3 scripts/edit.py session-guides OUTPUT-DIRECTORY` and link both HTML files separately. The finished files also ship in `guides/` next to this SKILL.md and can be copied directly to the host's downloadable outputs. They work offline in a browser. The founder can export the pre-session brief as JSON, import it in the during-session workbook, and export cue decisions and a Markdown handoff. If they attach a brief, use its story, named media and approvals for the edit. Request the actual recordings or missing footage. A filename entered in the brief describes an asset.

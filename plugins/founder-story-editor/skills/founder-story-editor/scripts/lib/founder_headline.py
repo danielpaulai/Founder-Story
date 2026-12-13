@@ -126,9 +126,11 @@ def caption(image, profile, assets, text, y, hot):
     if number:
         put(lettering(number, heading, "heading", 42, 800, "white", width), y - 116)
     if lead:
-        line, full = current_line(lead, min(count, split), face(heading, "heading", 72, 780), width - 25)
-        put(lettering(line, heading, "heading", 72, 780, profile["accent"],
-                      width, slant=True, all_text=full), y - 40)
+        italic = assets.get("heading-italic.ttf")
+        lead_face = italic or heading
+        line, full = current_line(lead, min(count, split), face(lead_face, "heading", 72, 780), width - 25)
+        put(lettering(line, lead_face, "heading", 72, 780, profile["accent"],
+                      width, slant=italic is None, all_text=full), y - 40)
     if count > split:
         upper = [w.upper() for w in punch]
         line, full = current_line(upper, count - split, face(heading, "heading", 117, 850), width - 12)

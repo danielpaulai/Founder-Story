@@ -9,7 +9,7 @@
  "good": "#1E7F43",
  "heading_font": "Rethink Sans",
  "heading_weight": 800,
- "body_font": "Inter",
+ "body_font": "Rethink Sans",
  "handle": "@danielpaul.ai",
  "rules": [
   "one red focal point per section",
@@ -17,6 +17,6 @@
   "cream main background, black for one dark band",
   "no gold, no blue/purple tech gradients, no robot or glowing-brain imagery",
   "body text never red",
-  "two typefaces at most (Rethink Sans, Inter); mock app screens may use the app's own font"
+  "Rethink Sans for Purely Personal titles, subtitles and body text; keep the original interface type inside source footage"
  ]
 }
