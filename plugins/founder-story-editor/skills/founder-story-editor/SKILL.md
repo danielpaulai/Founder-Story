@@ -37,6 +37,18 @@ Save each useful cutaway with `cue PROJECT --line 'a short phrase from the take'
 
 Choose a moving take for each cutaway that has a suitable video. Keep the original frames in motion through the chosen interval, including cuts to computer work, a product or an audience. A photograph or screenshot is a picture when the founder supplies that image. If no suitable clip is available, keep the interview playing and ask for the specific footage. The default picture treatment applies to an attached image. A selected video defaults to a full frame. Run `motion-check PROJECT` to see held intervals in the selected source ranges. A video-first render exposes the moving interview under sustained frozen frames. Also inspect the original footage for slideshows with artificial pans that can register as movement.
 
+## Drawn graphics when there is no B-roll
+
+When a line explains, counts, lists, compares or travels and the founder has no footage for it, draw it: `graphic PROJECT KIND --line "exact spoken phrase" --item … --seconds 3.5`. Kinds: journey, stack, stats, counter, crossout, ladder, timeline, compare, cycle, growth, statement. Each item appears on the word that says it, in the project's brand kit, and the drawing becomes that line's cutaway (split layout keeps the founder below it). Read `references/graphics.md` for which kind fits which line, the pacing rules and worked examples. `graphics-gallery SHEET.png --brand ID` previews every kind in a brand. Real footage always comes first.
+
+## Story mood
+
+`mood PROJECT --at START END --look mono|dim` drains the colour from (or darkens) the speaker for the hard part of the story; it eases back on the turn. Graphics and B-roll keep their colour. Use it once per film. `mood PROJECT --clear` removes it.
+
+## Check before delivery
+
+After export run `check PROJECT` (or `--film FILE`, `--platform reels|tiktok|shorts`). It reports frame size, frame rate, length, loudness against −14 LUFS, true peak, the first word and first-second change, dead air over 0.45 s in the voice, overlapping or nearly touching cutaways, the longest stretch with no change of picture, frozen or blown-up B-roll, each graphic's reading time and how much of the film the cutaways cover. Read `references/edit-craft.md` for the rules behind it. Fix every FAIL before handing the film over and mention any WARN.
+
 ## Write and preview the opening headline
 
 Start a new founder film with a foreground Instagram-style headline. Use sentence case, bold dark type and a white rounded backplate in the upper safe area. Center each headline line on the full frame at 50% width. Center spoken subtitles on that same axis and wrap them inside equal side margins for the action rail. Offer a depth title when the founder explicitly chooses that treatment. For a reproduction of an existing approved edit, preserve its saved treatment unless the founder changes it.

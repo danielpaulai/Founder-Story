@@ -363,6 +363,7 @@ def scenes_for(state):
                 "zoom": cue.get("zoom", 1.0),
                 "dissolve_in": cue.get("dissolve_in", 0),
                 "dissolve_out": cue.get("dissolve_out", 0),
+                "graphic": bool(cue.get("graphic")),
                 "versions": ["clean"],
             }
         )
@@ -571,7 +572,14 @@ def place_graphic(directory, state, args):
     if args.still:
         return graphics.still(spec, profile, assets, folder / f"{number:02d}-{args.kind}.png")
     path = graphics.render(spec, profile, assets, folder / f"{number:02d}-{args.kind}.mp4")
-    cue = new_cue(state, args.line or f"at {anchor:.2f}s", f"code-drawn {args.kind} graphic", args.seconds, args.at, args.nth)
+    line, nth = args.line, args.nth
+    if not line:
+        # store the words spoken at that moment too, so the cue survives a re-cut or reattached take
+        spoken = [w for w in take["words"] if w["s"] >= anchor - 0.05][:4]
+        line = " ".join(w["w"] for w in spoken)
+        nth = next((k for k in range(1, 9)
+                    if (t := cue_time(dict(line=line, at=None, nth=k), take)) is not None and abs(t - anchor) < 0.3), 1)
+    cue = new_cue(state, line or f"at {anchor:.2f}s", f"code-drawn {args.kind} graphic", args.seconds, args.at, nth)
     cue.update(status="used", file=str(path), clip_in=0, layout=args.layout, focus_x=0.5, focus_y=0.5, zoom=1.0,
                dissolve_in=args.dissolve, dissolve_out=args.dissolve, graphic=spec)
     state["broll_policy"] = "video-first"
@@ -696,6 +704,12 @@ def parser():
     interval.add_argument("--clear",action="store_true")
     p.add_argument("--zoom",type=float,nargs=2,metavar=("FROM","TO"))
     p.add_argument("--focus",type=float,nargs=2,default=(.5,.4),metavar=("X","Y"))
+    p = sub.add_parser("mood", help="drain the colour (mono) or darken (dim) the speaker for the hard part of the story")
+    p.add_argument("project")
+    m = p.add_mutually_exclusive_group(required=True)
+    m.add_argument("--at", type=float, nargs=2, metavar=("START", "END"))
+    m.add_argument("--clear", action="store_true")
+    p.add_argument("--look", choices=("mono", "dim"), default="mono")
     p = sub.add_parser("subject", help="relight the person or place a title behind their moving silhouette")
     p.add_argument("project")
     p.add_argument("--title", default="")
@@ -748,6 +762,12 @@ def parser():
     p.add_argument("output")
     p.add_argument("--brand", default=None)
     p.add_argument("--theme", choices=["light", "dark"], default="light")
+    p = sub.add_parser("check", help="delivery check: frame, loudness, length, graphic reading time and cutaway balance")
+    p.add_argument("project")
+    p.add_argument("--film", help="the MP4 to check; defaults to the newest export")
+    p.add_argument("--platform", choices=["reels", "tiktok", "shorts"], default="reels")
+    p = sub.add_parser("brand-default", help="make a saved brand the default for every new edit on this computer")
+    p.add_argument("brand")
     sub.add_parser("brands", help="list saved brand profiles")
     p = sub.add_parser("brand-save", help="save a reusable client kit with its own artwork and typography")
     p.add_argument("id")
@@ -842,6 +862,9 @@ def main(argv, standalone=False):
                 raise ValueError("Use an .mkv filename for lossless mask export.")
             print(matte(args.source, args.output, backend=args.backend, exclude=args.exclude_color))
             return
+        if args.action == "brand-default":
+            print(brands.set_default(args.brand))
+            return
         if args.action == "graphics-gallery":
             from . import founder_graphics as graphics
             profile, assets = brands.unpack(brands.resolve(args.brand or brands.default_id()))
@@ -880,6 +903,13 @@ def main(argv, standalone=False):
             state = load_state(directory)
             if standalone and not state.get("brand") and args.action in {"export", "preview", "bundle"}:
                 brands.attach(directory, state, brands.default_id())
+            if args.action == "check":
+                from . import founder_check
+                text, worst = founder_check.run(directory, state, args.film, args.platform)
+                print(text)
+                if worst == "FAIL":
+                    raise SystemExit(2)
+                return
             if args.action == "graphic":
                 print(place_graphic(directory, state, args))
                 return
@@ -1018,6 +1048,15 @@ def main(argv, standalone=False):
                     style["logo"]=args.logo=="on"
                 if args.text:
                     style["text"]=args.text
+            elif args.action == "mood":
+                if args.clear:
+                    state.pop("moods", None)
+                else:
+                    start, end = args.at
+                    if not 0 <= start < end - 0.5:
+                        raise ValueError("A mood needs a start and an end at least half a second apart.")
+                    state.setdefault("moods", []).append(dict(start=start, end=end, look=args.look))
+                    state["moods"].sort(key=lambda m: m["start"])
             elif args.action == "motion":
                 from .founder_style import add_move
                 if args.clear:

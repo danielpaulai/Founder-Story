@@ -123,7 +123,8 @@ def brand_mark(profile, assets):
 
 
 def overlay_track(
-    tmp, profile, assets, rows, opening, duration, spoken, splits=(), presentation=None, words=(), hook=None, reveal=None
+    tmp, profile, assets, rows, opening, duration, spoken, splits=(), presentation=None, words=(), hook=None, reveal=None,
+    unbranded=(),
 ):
     """Emit only pictures at visual changes. The concat input runs on the same frame clock as the take."""
     count = max(1, round(duration * FPS))
@@ -150,6 +151,9 @@ def overlay_track(
             events.setdefault(b, ("", -1))
     split_frames = [(max(0, round(a * FPS)), min(count, round(b * FPS))) for a, b in splits]
     boundaries = {f for pair in split_frames for f in pair}
+    # drawn graphics carry the brand themselves: keep the corner mark off them
+    plain_frames = [(max(0, round(a * FPS)), min(count, round(b * FPS))) for a, b in unbranded]
+    boundaries.update(f for pair in plain_frames for f in pair)
     if reveal and rows:
         boundaries.update(round(panel["at"] * FPS) for panel in reveal["panels"])
         boundaries.add(round(reveal["end"] * FPS))
@@ -164,7 +168,7 @@ def overlay_track(
     listing, active = [], ("", -1)
     for i, (a, b) in enumerate(pairwise(stops)):
         active = events.get(a, active)
-        img = mark.copy()
+        img = Image.new("RGBA", (W, H)) if any(s <= a < e for s, e in plain_frames) else mark.copy()
         if hook_layer is not None and a < hook_end:
             img.alpha_composite(hook_layer)
         elif opening and not hook and a < FPS:
@@ -263,6 +267,16 @@ def shot_schedule(scenes, frames):
     return shots
 
 
+def mood_filter(mood, ease=0.4):
+    """Story mood on the speaker only: the colour drains for the hard part and returns with the turn.
+    Graphics and B-roll keep their own colour. The change eases over `ease` seconds at each end."""
+    a, b = float(mood["start"]), float(mood["end"])
+    ramp = f"clip(min((t-{a:.3f})/{ease},({b:.3f}-t)/{ease}),0,1)"
+    if mood.get("look") == "dim":
+        return f",eq=brightness='-0.07*{ramp}':saturation='1-0.35*{ramp}':eval=frame"
+    return f",hue=s='1-0.85*{ramp}'"
+
+
 def alpha_fades(length, enter, leave):
     if not (enter or leave):
         return ""
@@ -286,6 +300,7 @@ def composite(source, overlays, scenes, music, spoken, duration, profile, draft,
         colour = ",lut3d=file=selected.cube:interp=tetrahedral"
     if color.finish(state):
         colour += "," + color.finish(state)
+    base_mood = "".join(mood_filter(m) for m in state.get("moods", ()) if spoken)
     framing = state.get("framing", {})
     style, focus = framing.get("style", "fit"), framing.get("x", 0.5)
     zoom = framing.get("zoom", 1)
@@ -314,7 +329,7 @@ def composite(source, overlays, scenes, music, spoken, duration, profile, draft,
     ]
     input_grade = color.normalization(source) if spoken and state.get("color_match", {}).get("strength") else ""
     base_grade = input_grade + "," if input_grade else ""
-    filters = [f"[0:v]{base_grade}fps={FPS}:start_time=0,{frame_filter}{colour},format=yuv420p,split[base0][coverframe]"]
+    filters = [f"[0:v]{base_grade}fps={FPS}:start_time=0,{frame_filter}{colour}{base_mood},format=yuv420p,split[base0][coverframe]"]
     prev = "base0"
     next_input = 2
     if effects:
@@ -370,7 +385,8 @@ def composite(source, overlays, scenes, music, spoken, duration, profile, draft,
             (work / "delivery" / "colour-match.json").write_text(json.dumps(matches, indent=2))
     for i, shot in enumerate(shots, next_input):
         match = matches[i - next_input]["filter"] if matches else ""
-        shot_colour = ("," + match if match else "") + colour
+        # drawn graphics are already in exact brand colours: no camera match or creative LUT on them
+        shot_colour = "" if shot.get("graphic") else ("," + match if match else "") + colour
         start, stop = shot["start"], shot["stop"]
         length = stop - start
         if Path(shot["file"]).suffix.lower() in media.STILL:
@@ -573,7 +589,10 @@ def render(directory, state, mode, draft, scenes, backgrounds, cards, seconds, m
         cuts = [s for s in scenes if s["type"] == "broll"]
         if cuts and state.get("broll_policy") == "video-first":
             from .founder_motion import moving_scenes
-            cuts, held = moving_scenes(cuts)
+            # a drawn graphic holds its finished picture on purpose; only filmed footage is checked for freezes
+            drawn = [c for c in cuts if c.get("graphic")]
+            cuts, held = moving_scenes([c for c in cuts if not c.get("graphic")])
+            cuts = sorted(cuts + drawn, key=lambda c: c["in"])
             if held:
                 (bundle / "motion-review.json").write_text(json.dumps(held, indent=2))
         reveal = None
@@ -606,6 +625,7 @@ def render(directory, state, mode, draft, scenes, backgrounds, cards, seconds, m
             state["take"]["words"] if spoken else (),
             state.get("opening_hook") if spoken and not state.get("native_opening") else None,
             reveal,
+            [(c["in"], c["out"]) for c in cuts if c.get("graphic")],
         )
         video = bundle / "video.mp4"
         composite(source, layers, cuts, music, spoken, duration, profile, draft, video, state, assets, reveal)

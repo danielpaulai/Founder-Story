@@ -43,6 +43,7 @@ For visual use, start with the headline over real footage at frame one. In Danny
 
 - For the evidence behind the approach, platform-specific measurement or a request to research broadly, read [Research and measurement](references/research.md).
 - For difficult copy decisions, sparse input or a source with tempting but unsupported claims, read [Worked examples](references/examples.md).
+- For proven hook shapes by category (storytelling, educational, myth busting, comparison, authority), read [Hook bank](references/hook-bank.md). Fill the brackets only with the founder's own story and numbers.
 - When the user wants actual previews, a title rendered into an edit or fully editable native text, read [Editing handoff](references/editing.md). Copywriting works with the text alone.
 
 When asked for live winning examples, look for recent comparable posts on the requested platforms. Record the date, source, first visible text or spoken line and the later payoff separately. Distinguish a watched opening from a post description. Record views and date together when available. They provide context and do not isolate the effect of the headline. Use the reusable structure in the creator’s own words.

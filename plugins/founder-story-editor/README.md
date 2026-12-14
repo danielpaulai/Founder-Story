@@ -13,6 +13,8 @@ Start Claude Code in a folder containing your recordings or a portable founder e
 
 The local editor needs Python with Pillow, FFmpeg and ffprobe. Use the connected Treg CLI for fresh, public music evidence. Every new edit checks current worldwide charts for both platforms. The story’s location does not restrict music discovery. A cleared recording can be mixed into the film. The project score is included in spoken platform exports. Use --dialogue-only for a separate in-app upload. Run `/founder-story-editor:music` to refresh a project independently. Run /founder-story-editor:score for the music orchestrator, an offline or licensed score, editable Foley and a dialogue-led audition. The approved brand, selected footage and platform cues travel in the editable project.
 
+Two commands cover the whole job. `/founder-story-editor:setup` installs the tools and saves your brand colours, fonts and logo once. `/founder-story-editor:edit` takes a video and does the rest: picks the best takes, frames, grades, writes the opening, adds captions, matches your own B-roll, and where you have none, draws Stage Lab-style diagrams and motion graphics in your brand that land on the words you say. It finishes with a delivery check.
+
 Run `/founder-story-editor:openings` to compare headline angles on the same frame. The plugin connects every suggestion to a spoken payoff and renders the selected Instagram-style title in front of the film. For native editable text, ask for a clean opening and the in-app timing sheet.
 
 The dedicated `/founder-story-editor:video-opening-title` skill works from a transcript without any footage or external service. The standalone `video-opening-title.zip` provides the same skill for personal Claude Code projects as `/video-opening-title`.

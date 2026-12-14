@@ -27,6 +27,7 @@ KINDS = {
     "counter": "one big number counting up or down (--value 25 --start 0 --label employees)",
     "statement": "one sentence, word by word, the key word in the accent (*mark* it)",
     "stats": "two to four proof numbers that pop in ('1,000s|founders trained')",
+    "growth": "a line that climbs through milestones, the last one in the accent ('Day 1|first sale' ... 'Day 5|sold out')",
 }
 SIZES = {"full": (1080, 1920), "split": (1080, 960), "square": (1080, 1080)}
 SCALE = 2  # draw at twice the size and downsample for clean anti-aliased lines
@@ -68,7 +69,11 @@ class Canvas:
         else:
             self.bg, self.fg, self.soft = paper, ink, mix(paper, ink, 0.14)
         self.accent, self.muted = accent, mix(self.fg, self.bg, 0.45)
-        self.assets = assets
+        self.assets = dict(assets)
+        house = brands.HOUSE / "founder-fonts" / "RethinkSans.ttf"
+        for role in ("heading", "body"):
+            if role + ".ttf" not in self.assets and house.is_file():
+                self.assets[role + ".ttf"] = house.read_bytes()
         # keep content clear of the caption band (y 1040-1260 on a full frame, the seam on a split)
         if layout == "full":
             self.box = (96, 250, self.W - 96, 1000)
@@ -426,6 +431,46 @@ DRAW = {
 # ---- timing ----------------------------------------------------------------------------------------------
 
 
+def draw_growth(draw, c, spec, t, beats):
+    """A rising line that reaches each milestone on its word; a soft fill under it, the last point in the accent."""
+    top = title(draw, c, spec, t)
+    x0, _, x1, y1 = c.box
+    items = [i.split("|", 1) if "|" in i else ["", i] for i in spec["items"]]
+    n = len(items)
+    left, right, low, high = x0 + 70, x1 - 90, y1 - 110, top + 120
+    curve = [(left + (right - left) * u, low - (low - high) * (u ** 2.2)) for u in [k / 60 for k in range(61)]]
+    marks = [round(60 * (0.12 + 0.88 * (i / max(1, n - 1)))) if n > 1 else 60 for i in range(n)]
+    reach = 0.0
+    for i, b in enumerate(beats):
+        p = clamp((t - b + 0.45) / 0.45)
+        start = marks[i - 1] / 60 if i else 0
+        reach = max(reach, start + (marks[i] / 60 - start) * ease_out(p))
+    line(draw, [(left, low + 4), (right + 30, low + 4)], c.soft, 4, 1)
+    if reach > 0:
+        k = max(1, round(reach * 60))
+        poly = [(S(x), S(y)) for x, y in curve[: k + 1]] + [(S(curve[k][0]), S(low)), (S(left), S(low))]
+        draw.polygon(poly, fill=mix(c.bg, c.accent, 0.12))
+        line(draw, curve, c.accent, 9, reach)
+    for i, (when, what) in enumerate(items):
+        p = progress(t, beats[i])
+        if p <= 0:
+            continue
+        x, y = curve[marks[i]]
+        focus = i == n - 1
+        dot(draw, (x, y), 20 * ease_back(p), c.accent if focus else c.fg)
+        dot(draw, (x, y), 8 * ease_back(p), c.bg)
+        size = 50 if focus else 40
+        font = fit(draw, what, c, "heading", size, 330, 800)
+        ty = y - 62 if y - 62 > top + 40 else y + 62
+        tx = min(max(x, x0 + 170), x1 - 170)
+        put(draw, (tx, ty), what, font, c.accent if focus else c.fg, "mm", ease_out(p), c.bg)
+        if when:
+            put(draw, (tx, ty - 44 if ty < y else ty + 44), when, c.font("body", 34, 600), c.muted, "mm", ease_out(p), c.bg)
+
+
+DRAW["growth"] = draw_growth
+
+
 def tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower().replace(",", ""))
 
@@ -551,6 +596,7 @@ def gallery(profile, assets, output, theme="light"):
         dict(kind="counter", value=25, start=0, label="employees"),
         dict(kind="statement", text="You don't have to figure it out *alone*"),
         dict(kind="stats", title="Six years later", items=["1,000s|founders trained", "10+|countries"]),
+        dict(kind="growth", title="Sold out in 5 days", items=["Day 1|first sale", "Day 3|half full", "Day 5|sold out"]),
     ]
     tiles = []
     for spec in examples:
@@ -562,8 +608,9 @@ def gallery(profile, assets, output, theme="light"):
         tile = last.resize((540, 480), Image.LANCZOS)
         ImageDraw.Draw(tile).text((14, 10), spec["kind"], fill=rgb(profile["accent"]))
         tiles.append(tile)
-    cols = 5
-    sheet = Image.new("RGB", (540 * cols + 12 * (cols + 1), 480 * 2 + 36), (255, 255, 255))
+    cols = 6
+    rows = -(-len(tiles) // cols)
+    sheet = Image.new("RGB", (540 * cols + 12 * (cols + 1), 492 * rows + 12), (255, 255, 255))
     for i, tile in enumerate(tiles):
         sheet.paste(tile, (12 + (i % cols) * 552, 12 + (i // cols) * 492))
     sheet.save(output)
