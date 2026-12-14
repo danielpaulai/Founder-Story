@@ -99,11 +99,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:__BG__}
  background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,.28) 60%,transparent);filter:blur(6px)}
 .capS{font-weight:700;line-height:1.12;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.7)}
 .capS .w{opacity:.58}.capS .k{font-family:"IS";font-weight:__HW__;color:__CAPACC__;font-size:1.18em;letter-spacing:-.01em;line-height:.9}
-.capB{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.05em;color:#fff;text-shadow:5px 0 #000,-5px 0 #000,0 5px #000,0 -5px #000,4px 4px #000,-4px 4px #000,4px -4px #000,-4px -4px #000,0 8px 22px rgba(0,0,0,.45)}
+.capB{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.05em;color:#fff;}
 .capB .w{opacity:.55}.capB .k{color:__CAPACC__}
+.capB .w,.capO .w{position:relative;z-index:0}
+.capB .w::before,.capO .w::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:#000;-webkit-text-stroke:var(--ol,14px) #000;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+.capO{--ol:18px}
 .capH .box{display:inline-block;padding:12px 28px 15px;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.28);font-weight:800;line-height:1.2;letter-spacing:-.015em}
 .capH .w{color:#a3a3a3}.capH .k{background:__CAPACC__;color:__ONCAP__;border-radius:9px;padding:0 .16em}
-.capO{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.07em;color:__CAPACC__;text-shadow:6px 0 #000,-6px 0 #000,0 6px #000,0 -6px #000,4px 4px #000,-4px 4px #000,4px -4px #000,-4px -4px #000,0 8px 20px rgba(0,0,0,.45)}
+.capO{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.07em;color:__CAPACC__;}
 .capC{font-weight:800;line-height:1;letter-spacing:-.025em;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.6)}
 .capC .in{display:inline-block;transform:scaleX(.9)}.capC .w{opacity:.5}.capC .k{color:__CAPACC__}
 .capT{color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5);white-space:normal!important}
@@ -717,7 +720,7 @@ class Reel:
             wpx = max(len(words[ak]) * fs * L["k"], sum(len(w) for j, w in enumerate(words) if j != ak) * fs * .4 * .56 + fs * .12 * len(words))
         y0 = y or 1440; ln = " ".join(words)
         yy, fit = s.cap_y(t0, y0, h, ln, wpx)
-        spans = " ".join(f'<span class="w{" k" if j == ak else ""}" id="{i}w{j}">{esc(w)}</span>' for j, w in enumerate(words))
+        spans = " ".join(f'<span class="w{" k" if j == ak else ""}" id="{i}w{j}" data-t="{esc(w)}">{esc(w)}</span>' for j, w in enumerate(words))
         inner = f'<span class="box">{spans}</span>' if mode in ("pill", "highlight") else spans
         if mode == "condensed": inner = f'<span class="in">{spans}</span>'
         if mode == "stack":
