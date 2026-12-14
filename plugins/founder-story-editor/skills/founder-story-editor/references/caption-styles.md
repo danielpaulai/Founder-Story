@@ -53,7 +53,7 @@ On a light (paper) world the white-text types switch automatically to a readable
 
 Lines are the founder's own words, max about 22 characters each, above the head (default `y` 230). The `statement` scene stays the default founder-story title.
 
-## The 13 editing styles (`edit_style`, or `studio prep --style`)
+## The 14 editing styles (`edit_style`, or `studio prep --style`)
 
 `edit.py studio edit-styles` prints them all; `edit.py studio edit-styles NAME` prints one. A style fills `world`, `caption_style` and `auto_angles` where the spec leaves them out, and gives Claude the brief for hook, pace, B-roll and music. Spec keys always win, and the hard rules always win over a style.
 
@@ -72,5 +72,6 @@ Lines are the founder's own words, max about 22 characters each, above the head 
 | `poetic` | poem | brand-ink | statement | emotional turning points |
 | `clean-pro` | subtitle | brand-ink | hookbox paper | operator advice, leadership |
 | `bold-punch` | bold | brand-ink | hookbox ink | results, money, big claims |
+| `simple` | pill | brand-ink | hookbox paper | any founder, the safest first edit (Three Cuts Red banner look) |
 
 Music in every style is a story or mood bed under the voice, never a celebration track in a founder story (hard rule 7).

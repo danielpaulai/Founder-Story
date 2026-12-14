@@ -15,7 +15,12 @@ The local editor needs Python with Pillow, FFmpeg and ffprobe. Use the connected
 
 Two commands cover the whole job. `/founder-story-editor:setup` installs the tools and saves your brand colours, fonts and logo once. `/founder-story-editor:edit` takes a video and does the rest: picks the best takes, frames, grades, writes the opening, adds captions, matches your own B-roll, and where you have none, uses cinematic story scenes in your brand (statements, polaroids, montages, colour mood) that land on the words you say. It finishes with a delivery check.
 
-**Your look, your colours (1.13.0):** setup asks for your brand colours first, then every caption, title and graphic uses them. Pick one of 13 editing styles (or let Claude pick the best for your story) and 10 caption types plus 4 hook-title boxes, built from a frame-by-frame study of ten top creators' reels: see `skills/founder-story-editor/references/caption-styles.md`.
+**Clean cuts, one file (1.14.0):** the cut now works like Three Cuts: everything you say stays except the retakes,
+doubled words, callbacks and dead air it names, and two checks re-hear the cut (nothing missing, nothing said twice).
+All working files go in a hidden work folder; your folder gets only the finished reel. Faster too: one listen
+(transcripts are cached), previews at 10 fps, renders on every core, and the fast Apple-chip speech engine.
+
+**Your look, your colours (1.13.0):** setup asks for your brand colours first, then every caption, title and graphic uses them. Pick one of 14 editing styles (or let Claude pick the best for your story) and 10 caption types plus 4 hook-title boxes, built from a frame-by-frame study of ten top creators' reels: see `skills/founder-story-editor/references/caption-styles.md`.
 
 **Hard rules in every edit:** nothing is said twice (no doubled word, repeated phrase or callback line), the founder never reads a script on camera (any glance is cut or covered with real B-roll), and a founder story gets no frameworks or teaching diagrams, only the founder's real photos, footage and own words. `edit.py studio cutcheck` re-listens to the cut and watches the head, and nothing that fails it is delivered. Danny Paul's reference kit (real photos, B-roll and a line-by-line shot map) is built in: `edit.py studio kit danny`.
 

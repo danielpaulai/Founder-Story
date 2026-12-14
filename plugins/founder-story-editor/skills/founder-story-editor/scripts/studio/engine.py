@@ -908,7 +908,9 @@ def render(spec, sp, out=None, draft=False):
     proj = project_dir(spec, sp)
     if not (proj / "index.html").exists(): raise SystemExit("build first: no index.html in " + str(proj))
     out = str(Path(out or Path(sp).with_suffix(".video.mp4")).resolve())
-    cmd = [str(hyperframes()), "render", "-f", str(spec.get("fps", 30)), "-q", "draft" if draft else "delivery", "-w", "2", "-o", out, "--quiet"]
+    # speed: every core renders (auto workers); the stills draft only needs frames to look at, so 10 fps
+    cmd = [str(hyperframes()), "render", "-f", "10" if draft else str(spec.get("fps", 30)), "-q", "draft" if draft else "delivery",
+           "-w", os.environ.get("FS_RENDER_WORKERS", "auto"), "-o", out, "--quiet"]
     lk = _render_lock(); t = time.time()
     try: subprocess.run(cmd, cwd=proj, env=ENV, check=True)
     finally: lk.rmdir()

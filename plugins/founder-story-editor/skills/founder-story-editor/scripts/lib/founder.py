@@ -609,7 +609,7 @@ def parser():
     take.add_argument("project")
     take.add_argument("video")
     for item in (p, take):
-        item.add_argument("--model", default="small", help="local faster-whisper model name or path")
+        item.add_argument("--model", default="deepdml/faster-whisper-large-v3-turbo-ct2", help="local faster-whisper model name or path (default: large-v3-turbo, far fewer misheard words than small)")
         item.add_argument("--transcript", help="Matching word-timed JSON, VTT or SRT for this take")
     p = sub.add_parser("media", help="add images and clips")
     p.add_argument("project")

@@ -26,6 +26,11 @@ def main():
                if subprocess.run([python, "-c", check], capture_output=True).returncode]
     if missing:
         subprocess.run([python, "-m", "pip", "install", "--disable-pip-version-check", *missing], check=True)
+    import platform
+    if sys.platform == "darwin" and platform.machine() == "arm64" and subprocess.run([python, "-c", "import mlx_whisper"], capture_output=True).returncode:
+        # Apple chip: the speech model runs on the GPU, several times faster. Optional: CPU transcription still works without it.
+        if subprocess.run([python, "-m", "pip", "install", "--disable-pip-version-check", "mlx-whisper"]).returncode:
+            print("note: fast Apple-chip transcription not installed; using the CPU model (slower, same words)")
     subprocess.run([python, Path(__file__).with_name("edit.py"), "--help"], check=True, stdout=subprocess.DEVNULL)
     print("Renderer ready using " + str(python))
     studio_engine()

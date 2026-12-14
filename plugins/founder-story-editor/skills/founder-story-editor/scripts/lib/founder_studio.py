@@ -310,6 +310,17 @@ def add_parser(sub):
     prep.add_argument("--world", choices=("brand-ink", "brand-paper", "brand-red"), help="override the style's world")
     prep.add_argument("--style", default="founder-film", help="editing style preset (edit.py studio edit-styles); default founder-film")
     prep.add_argument("--kit", help="a founder reference kit (e.g. danny): its photos and B-roll are linked into the studio folder")
+    ws = actions.add_parser("workspace", help="the hidden work folder for one video (all cuts, projects and renders go here, never next to the founder's video)")
+    ws.add_argument("video")
+    cp = actions.add_parser("cutplan", help="hear the raw take with the large model, keep the last full take of every line, write --keep ranges + PLAN.md")
+    cp.add_argument("video"); cp.add_argument("plan", help="PLAN.json to write (inside the work folder)")
+    cv = actions.add_parser("coverage", help="HARD gate: every KEEP line of the plan is in the cut, whole")
+    cv.add_argument("plan"); cv.add_argument("cut", help="the prepared take (CUT/take.mp4)")
+    dv = actions.add_parser("deliver", help="final gates, then copy ONLY the finished reel into the founder's folder")
+    dv.add_argument("spec"); dv.add_argument("film")
+    dv.add_argument("--to", required=True, help="the founder's folder (where their raw video is)")
+    dv.add_argument("--name", help="file name for the reel (default: '<video name> - Founder Film')")
+    dv.add_argument("--clean", action="store_true", help="also delete the work folder (no later revisions from it)")
     es = actions.add_parser("edit-styles", help="list the editing styles (caption look, world, hook, pace, B-roll, music)")
     es.add_argument("name", nargs="?")
     kit = actions.add_parser("kit", help="founder reference kits: real photos, B-roll and a line-by-line shot map")
@@ -332,7 +343,9 @@ def named_file(directory, name, suffix):
     return file
 
 
-LANE = ("build", "stills", "render", "mix", "all", "prep", "check", "cutcheck", "kit", "edit-styles")
+LANE = ("build", "stills", "render", "mix", "all", "prep", "check", "cutcheck", "kit", "edit-styles",
+        "workspace", "cutplan", "coverage", "deliver")
+WORK = Path.home() / ".founder-story-editor" / "work"
 KITS = Path(__file__).resolve().parents[2] / "kits"
 
 
@@ -376,6 +389,48 @@ def run_lane(args):
             if not link.exists():
                 link.symlink_to(src, target_is_directory=True)
             print(f"kit {args.kit}: {link} (photos/, broll/, KIT.md shot map); use paths like kit/photos/<name>.jpg in the spec")
+        return
+    if action == "workspace":
+        import hashlib
+        v = Path(args.video).expanduser().resolve()
+        slug = re.sub(r"[^a-z0-9]+", "-", v.stem.lower()).strip("-")[:40] or "video"
+        d = WORK / f"{slug}-{hashlib.sha1(str(v).encode()).hexdigest()[:6]}"
+        d.mkdir(parents=True, exist_ok=True)
+        print(d)
+        return
+    if action in ("cutplan", "coverage"):
+        env = {**os.environ, "PYTHONPATH": scripts}
+        argv = ["plan", args.video, args.plan] if action == "cutplan" else ["coverage", args.plan, args.cut]
+        code = subprocess.run([sys.executable, "-m", "studio.cutplan", *argv], env=env).returncode
+        if code:
+            raise SystemExit(code)
+        return
+    if action == "deliver":
+        import json as _json, shutil
+        env = {**os.environ, "PYTHONPATH": scripts}
+        film = Path(args.film).expanduser().resolve()
+        if not film.is_file():
+            raise SystemExit(f"no film at {film}: render it first (studio all)")
+        _sp = _json.load(open(args.spec))
+        _face = Path(_sp["face"]) if os.path.isabs(_sp["face"]) else Path(args.spec).resolve().parent / _sp["face"]
+        gates = [subprocess.run([sys.executable, "-m", "studio.checks.cut_check", str(_face), args.spec], env=env).returncode,
+                 subprocess.run([sys.executable, "-m", "studio.checks.overlap_check", args.spec, str(film)], env=env).returncode]
+        if any(gates):
+            raise SystemExit("deliver: a gate FAILED, nothing was copied to the founder's folder. Fix it and deliver again.")
+        to = Path(args.to).expanduser().resolve(); to.mkdir(parents=True, exist_ok=True)
+        name = (args.name or f"{film.stem} - Founder Film").removesuffix(".mp4")
+        dest, n = to / f"{name}.mp4", 2
+        while dest.exists():
+            dest = to / f"{name} ({n}).mp4"; n += 1
+        shutil.copy2(film, dest)
+        work = Path(args.spec).resolve().parent
+        while work.parent != WORK and work != work.parent:
+            work = work.parent
+        print(f"delivered: {dest}")
+        if args.clean and work.parent == WORK:
+            shutil.rmtree(work); print("work folder removed")
+        elif work.parent == WORK:
+            print(f"work files (hidden, kept for revisions): {work}")
         return
     if action == "cutcheck":
         env = {**os.environ, "PYTHONPATH": scripts}

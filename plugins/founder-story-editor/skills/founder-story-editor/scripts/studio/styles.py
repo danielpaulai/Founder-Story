@@ -100,6 +100,14 @@ STYLES = {
         broll="full-frame proof, numbers as big cards",
         pace="very fast; caps captions with the spoken word lit",
         best_for="results, money, big claims"),
+    # From Three Cuts' Red banner hook, the cut founders liked most: the face carries it, nothing gets in the way.
+    "simple": dict(
+        look=dict(grain=.02, vig=.4, grade="contrast(1.06) saturate(.96)", every=2.6, max_gap=3.4),
+        world="brand-ink", caption_style="pill", hook="hookbox:paper", auto_angles=True,
+        music="soft story bed, 14 dB under, or none",
+        broll="almost none: the face full frame; a real photo only where a line names a place or a person",
+        pace="steady punch-ins on cuts; 2-3 word captions with one accent word; the hook box only for the first 3 s",
+        best_for="any founder, the safest first edit; the Three Cuts look"),
 }
 DEFAULT = "founder-film"
 FILL = ("world", "caption_style")

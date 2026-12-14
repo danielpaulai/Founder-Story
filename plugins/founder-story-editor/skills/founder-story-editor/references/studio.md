@@ -30,7 +30,7 @@ edit.py studio all    SPEC.json            build + render + mix
 edit.py studio check  SPEC.json FILM.mp4   cut gate, no-overlap gate and pace gate
 edit.py studio cutcheck TAKE.mp4 [SPEC]    HARD: no repeated word / phrase / line, no uncovered script glance
 edit.py studio kit [NAME] [--match NAME]   founder reference kits (real photos, B-roll, KIT.md shot map)
-edit.py studio edit-styles [NAME]          the 13 editing styles (caption look, world, hook, pace, B-roll, music)
+edit.py studio edit-styles [NAME]          the 14 editing styles (caption look, world, hook, pace, B-roll, music)
 edit.py studio prep PROJECT --style NAME   starter spec set to a style (default founder-film)
 ```
 

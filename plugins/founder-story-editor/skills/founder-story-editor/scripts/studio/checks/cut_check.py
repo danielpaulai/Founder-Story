@@ -23,6 +23,19 @@ def norm(w): return re.sub(r"[^a-z0-9']", "", w.lower())
 
 
 def transcribe(take):
+    """Verbatim words of a file; cached by path + size + time, so the cut is heard once, not once per check."""
+    import hashlib, os
+    st = os.stat(take)
+    key = hashlib.sha1(f"{Path(take).resolve()}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:16]
+    cache = Path.home() / ".founder-story-editor" / "transcripts" / f"{key}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    words = _transcribe(take)
+    cache.parent.mkdir(parents=True, exist_ok=True); cache.write_text(json.dumps(words))
+    return words
+
+
+def _transcribe(take):
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "a.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(take), "-vn", "-ac", "1", "-ar", "16000", str(wav)], check=True)
