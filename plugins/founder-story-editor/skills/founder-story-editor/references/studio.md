@@ -30,6 +30,8 @@ edit.py studio all    SPEC.json            build + render + mix
 edit.py studio check  SPEC.json FILM.mp4   cut gate, no-overlap gate and pace gate
 edit.py studio cutcheck TAKE.mp4 [SPEC]    HARD: no repeated word / phrase / line, no uncovered script glance
 edit.py studio kit [NAME] [--match NAME]   founder reference kits (real photos, B-roll, KIT.md shot map)
+edit.py studio edit-styles [NAME]          the 13 editing styles (caption look, world, hook, pace, B-roll, music)
+edit.py studio prep PROJECT --style NAME   starter spec set to a style (default founder-film)
 ```
 
 `prep --kit danny` links a kit into the studio folder as `kit/` (use `kit/photos/<name>.jpg`, `kit/broll/<name>.mp4`).
@@ -82,8 +84,9 @@ The face video always covers its card (no gaps) and the corners are always round
 ## Captions
 
 `captions` is a list of `[from, to, look]` (or `[from, to, look, y]`); spans with no entry have no captions.
-Looks: `pill` (dark rounded pill, words light up as said, one accent word), `karaoke` (big white words, active word in
-the accent), `serif` (the accent word in the brand's italic face). Light worlds switch karaoke and serif to pill.
+Ten looks (full table, gallery and the creator study: `caption-styles.md`): `pill`, `karaoke`, `serif`, `bold`,
+`highlight`, `outline` (one word at a time), `condensed`, `stack`, `subtitle`, `poem`. Light worlds switch the white-text
+looks to a box (karaoke/serif to pill; condensed/stack/subtitle/poem to highlight). Every look uses the brand accent.
 Hard rule built in: a caption never sits on the face. It moves below the chin, then below the card; if neither fits,
 the build stops and says so. Captions stay above y 1770 (platform UI).
 
@@ -99,6 +102,10 @@ Fonts: the kit's heading, heading-italic and body fonts (copied into each reel);
 Every scene colour is computed from the world at build time; source design colours are re-hued onto the kit accent.
 
 ## Story scenes (founder stories: use these first)
+
+`hookbox` (the opening title in a box: `variant` ink / accent / paper / headline, `lines` in the founder's words, optional
+`at` per line, `lead` for headline; see `caption-styles.md`).
+
 
 - `brandmark`: logo + handle top-left for the whole reel (`white`/`hide` spans for light shots / full-screen moments).
 - `statement`: a two-level title OFF the face: small italic kicker + huge caps words that land per word

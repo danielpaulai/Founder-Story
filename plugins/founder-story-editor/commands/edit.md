@@ -3,9 +3,15 @@ description: Edit a founder's video into a finished vertical film — best takes
 argument-hint: <video file or folder, optional photos, B-roll, references or brief>
 ---
 
-Use the installed editor at `${CLAUDE_PLUGIN_ROOT}/skills/founder-story-editor/scripts/edit.py` (call it EDIT below) with the interpreter that setup printed (`~/.venvs/founder-story-editor/bin/python`). Read SKILL.md, `references/studio.md` and `references/edit-craft.md` first. Work in the current folder. The founder's brand from setup is the default; use another kit only when they name one.
+Use the installed editor at `${CLAUDE_PLUGIN_ROOT}/skills/founder-story-editor/scripts/edit.py` (call it EDIT below) with the interpreter that setup printed (`~/.venvs/founder-story-editor/bin/python`). Read SKILL.md, `references/studio.md`, `references/caption-styles.md` and `references/edit-craft.md` first. Work in the current folder.
 
 First run `EDIT doctor`. If its last line is not **READY**, stop and tell the founder to run `/founder-story-editor:setup`. Never install tools in the middle of an edit.
+
+**Their brand colours, always.** Run `EDIT brands` and use the founder's default kit from setup: every caption accent, title, label, highlight and graphic takes its colours from that kit. If no kit of theirs exists, ask for the accent, dark and light hex codes before editing and save them with `brand-save` (setup step 1). Never edit in another brand's colours.
+
+**The style.** If the founder names a style, use it. Otherwise pick the best one for their story and say why in one line (`EDIT studio edit-styles` lists all 13 with their caption look, world, hook, pace, B-roll and music): `founder-film` is the default for a founder story; `poetic` or `cinematic` for a quiet emotional story; `collage` when there are many old photos; `interview`/`podcast-stack` for a conversation; `stage`/`bold-punch` for results and proof; `street` for energetic real-world footage; `raw` for a straight-talk take; `journal`/`explainer`/`clean-pro` for calm, light brands. The style sets the caption look (10 types), the world, the hook box and the pace; the hard rules below always win over the style.
+
+**Everything we learned from founder feedback (keep all of it).** The rules below plus: the voice stays natural (no speed-up past 1.04, no chopped words, no echo; clean the room tone), every gap over 0.2 s inside a line is trimmed but no cut lands inside a sentence's breath, the best take of each line wins, the film opens on the founder's face and ends on it (never a full-screen card), B-roll lands on the word that names it (within 0.15 s), and captions never cover the face.
 
 **Hard rules (every founder story, no exceptions)**
 
@@ -23,9 +29,9 @@ First run `EDIT doctor`. If its last line is not **READY**, stop and tell the fo
 1. **Read the video.** `EDIT init PROJECT --video VIDEO --brand KIT` transcribes it. Read the whole transcript with timestamps. Find the story: who they are, the start, the loss or low point, the decision, the result, the invitation. Mark every retake, every repeated phrase and every look away from the lens.
 2. **Cut it.** Pick the best take of each line (on camera, clean, energetic) and drop retakes, false starts, repeats and dead air. Run `EDIT prepare VIDEO CUT --clean --transcript WORDS.json --keep FROM TO …` with one `--keep` per chosen line, padded about 0.08 s before and 0.14 s after the words. A founder story lands at 60-90 s. Then `EDIT studio cutcheck CUT/take.mp4` and recut until it PASSES. Then `EDIT init PROJECT2 --video CUT/take.mp4 --transcript CUT/words.json --brand KIT`.
 3. **Gather the real pictures.** Run `EDIT studio kit --match "FOUNDER NAME"`. A kit (Danny Paul: `danny`) holds their real photos, B-roll and a line-by-line shot map in KIT.md: use it first. Add the founder's own photos and clips from the folder. Look at every picture before using it (no text cards, no other people's faces as the subject, no black frames). Never generate a stand-in for a real person.
-4. **Prep the film.** `EDIT studio prep PROJECT2 --out FILM --world brand-ink --kit KIT` (brand-paper for a light journal look, brand-red for a bold stage look). It writes face.mp4, voice, words, the face box, the brand and a starter spec.json.
+4. **Prep the film.** `EDIT studio prep PROJECT2 --out FILM --style STYLE --kit KIT` (the style from above; add `--world` only to override it). It writes face.mp4, voice, words, the face box, the brand, and a starter spec.json already set to the style's caption look, world and pace.
 5. **Write the spec, line by line** (`references/studio.md`). The shape that works:
-   - 0-4 s: the founder's face in a card with a `statement` title above it in their words ("if you don't know me / I'M DANNY."); `brandmark` (logo top-left) for the whole film.
+   - 0-4 s: the founder's face in a card with the hook above it in their words: a `statement` ("if you don't know me / I'M DANNY.") or the style's `hookbox` (ink / accent / paper / headline); `brandmark` (logo top-left) for the whole film.
    - Places, people and the past: their real photos as `screen` (frame "none": the window takes the photo's shape) or `polaroids`, one per spoken word.
    - The loss: a `statement` ("then came / COVID."), `grade` desat on the face, a `countup` of the numbers they say.
    - The low point: stay on the face (the still moment), or a `montage` of their real clips with a label in their words.

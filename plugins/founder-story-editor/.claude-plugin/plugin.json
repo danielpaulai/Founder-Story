@@ -1,8 +1,8 @@
 {
   "name": "founder-story-editor",
   "displayName": "Founder Story Editor",
-  "version": "1.12.3",
-  "description": "Edit founder films in Claude Code: one setup for tools and brand, one edit command that cuts (no repeats, no script glances, gated), frames, grades, captions, uses the founder's real photos and B-roll (built-in reference kits) with cinematic story scenes, scores and checks the film.",
+  "version": "1.13.0",
+  "description": "Edit founder films in Claude Code: setup asks for your brand colours first, then one edit command cuts (no repeats, no script glances, gated) and edits in your colours with 13 editing styles and 10 caption types from a study of top creators, your real photos and B-roll, story scenes, music and checks.",
   "author": {
     "name": "Danny Paul"
   },

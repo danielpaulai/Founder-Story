@@ -99,6 +99,20 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:__BG__}
  background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,.28) 60%,transparent);filter:blur(6px)}
 .capS{font-weight:700;line-height:1.12;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.7)}
 .capS .w{opacity:.58}.capS .k{font-family:"IS";font-weight:__HW__;color:__CAPACC__;font-size:1.18em;letter-spacing:-.01em;line-height:.9}
+.capB{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.05em;color:#fff;text-shadow:5px 0 #000,-5px 0 #000,0 5px #000,0 -5px #000,4px 4px #000,-4px 4px #000,4px -4px #000,-4px -4px #000,0 8px 22px rgba(0,0,0,.45)}
+.capB .w{opacity:.55}.capB .k{color:__CAPACC__}
+.capH .box{display:inline-block;padding:12px 28px 15px;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.28);font-weight:800;line-height:1.2;letter-spacing:-.015em}
+.capH .w{color:#a3a3a3}.capH .k{background:__CAPACC__;color:__ONCAP__;border-radius:9px;padding:0 .16em}
+.capO{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.07em;color:__CAPACC__;text-shadow:6px 0 #000,-6px 0 #000,0 6px #000,0 -6px #000,4px 4px #000,-4px 4px #000,4px -4px #000,-4px -4px #000,0 8px 20px rgba(0,0,0,.45)}
+.capC{font-weight:800;line-height:1;letter-spacing:-.025em;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.6)}
+.capC .in{display:inline-block;transform:scaleX(.9)}.capC .w{opacity:.5}.capC .k{color:__CAPACC__}
+.capT{color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5);white-space:normal!important}
+.capT .sm{display:block;font-weight:650;font-size:.4em;letter-spacing:-.01em;line-height:1.15;margin-bottom:.04em}
+.capT .big{display:block;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.92;white-space:nowrap}.capT .k{color:__CAPACC__}
+.capU{font-weight:600;line-height:1.15;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.7)}
+.capU .k{color:__CAPACC__}
+.capY{font-family:"IS";font-style:italic;font-weight:500;line-height:1.15;letter-spacing:-.005em;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.75)}
+.capY .k{color:__CAPACC__}
 .wash{position:absolute;inset:-20%;z-index:12;opacity:0;mix-blend-mode:screen;
  background:linear-gradient(115deg,transparent 20%,__WASH1__ 45%,__WASH2__ 60%,transparent 80%)}
 .flash{position:absolute;inset:0;background:#fff;z-index:13;opacity:0}
@@ -204,13 +218,15 @@ class Reel:
         os.environ["STUDIO_PROJ"] = str(s.proj)
         s.profile, s.files = load_brand(spec, s.sp)
         ws = worlds(s.profile)
+        from . import styles as _styles
+        _styles.apply(spec)     # edit_style fills world / caption_style / auto_angles the spec leaves out
         name = spec.get("world", "brand-ink")
         if name not in ws:
             raise SystemExit(f"world must be one of {', '.join(ws)}; got {name!r}")
         s.wname, s.w = name, ws[name]
         C.set(s.w)
         if s.w["light"]:   # light world: karaoke / serif captions (white + dark glow) go muddy on paper -> the dark pill reads everywhere
-            sw = {"karaoke": "pill", "serif": "pill"}
+            sw = s.LIGHT_SWAP
             if spec.get("caption_style") in sw: spec["caption_style"] = sw[spec["caption_style"]]
             for c in spec.get("captions") or []:
                 if isinstance(c, list):
@@ -568,8 +584,18 @@ class Reel:
         raise SystemExit(f"caption on the face at {t:.2f}s ('{text.strip()}'): no room below the chin or the card "
                          f"(caption {h}px high, bottom limit 1770): raise the card, lower the `eye` or use a smaller look")
 
+    # caption looks. pill / karaoke / serif: house looks. The rest come from the Dec 2026 study of ten top creators'
+    # reels (references/caption-styles.md): bold, highlight, outline, condensed, stack, subtitle, poem.
     LOOKS2 = {"pill": dict(cls="capP", fs=46, h=86, k=.56, pad=56), "karaoke": dict(cls="capK", fs=84, h=90, k=.60, pad=0),
-              "serif": dict(cls="capS", fs=62, h=76, k=.56, pad=0)}
+              "serif": dict(cls="capS", fs=62, h=76, k=.56, pad=0),
+              "bold": dict(cls="capB", fs=78, h=88, k=.66, pad=24),         # caps, black outline, spoken word in the accent
+              "highlight": dict(cls="capH", fs=48, h=86, k=.56, pad=60),    # white box, grey words go dark as said, accent word marked
+              "outline": dict(cls="capO", fs=96, h=104, k=.68, pad=30, one=True),   # ONE word at a time, accent fill, thick outline
+              "condensed": dict(cls="capC", fs=82, h=86, k=.50, pad=0),     # tight condensed lowercase, punctuation kept
+              "stack": dict(cls="capT", fs=104, h=150, k=.66, pad=0),       # small lead-in words over one huge caps key word
+              "subtitle": dict(cls="capU", fs=46, h=62, k=.52, pad=0),      # quiet podcast subtitle, accent word coloured
+              "poem": dict(cls="capY", fs=58, h=72, k=.48, pad=0)}          # italic accent face, slow fade: emotional, black-and-white beats
+    LIGHT_SWAP = {"karaoke": "pill", "serif": "pill", "condensed": "highlight", "stack": "highlight", "subtitle": "highlight", "poem": "highlight"}
 
     def spellmap(s):
         if not hasattr(s, "_spell"):
@@ -653,6 +679,11 @@ class Reel:
             big = 1.0
             if style and mode in ("F", "G"): big = 1.15 if mode == "F" else 1.0; mode = style
             i = s.id("cp")
+            if mode in s.LOOKS2 and s.LOOKS2[mode].get("one"):
+                for j, w in enumerate(c):
+                    wt0 = max(t0, w["start"]); wt1 = c[j + 1]["start"] if j + 1 < len(c) else t1
+                    s.caption2(s.id("cp"), [w], wt0, max(wt1, wt0 + .12), mode, y, big, acc, geo_t)
+                continue
             if mode in s.LOOKS2:
                 s.caption2(i, c, t0, t1, mode, y, big, acc, geo_t); continue
             txt = []
@@ -671,19 +702,35 @@ class Reel:
     def caption2(s, i, c, t0, t1, mode, y, big, acc, geo_t):
         L = s.LOOKS2[mode]; fs = L["fs"] * big; h = round(L["h"] * big)
         words = [s.cap_word(w["word"]) for w in c]
-        ak = next((j for j, w in enumerate(words) if w.lower() in acc), None)       # ONE accent word per chunk
+        if mode == "condensed":     # keeps the speaker's punctuation ("might be:", "scale of life,")
+            words = [s.cap_word(w["word"]) + re.sub(r"^.*?([.,:;!?]*)$", r"\1", w["word"].strip().strip('"')) for w in c]
+        ak = next((j for j, w in enumerate(words) if w.lower().strip(".,:;!?") in acc), None)       # ONE accent word per chunk
+        if mode == "stack" and ak is None and words:     # the key word: the accent word, else the longest
+            ak = max(range(len(words)), key=lambda j: len(words[j]))
         wpx = L["pad"]
         for j, w in enumerate(words):
             k = L["k"] * (1.18 * .9 if (mode == "serif" and j == ak) else 1.0)
             wpx += len(w) * fs * k + (fs * .28 if j else 0)
         if mode == "karaoke": wpx *= 1.06
+        if mode == "condensed": wpx *= .9
+        if mode == "stack":         # width = the wider of the two lines
+            wpx = max(len(words[ak]) * fs * L["k"], sum(len(w) for j, w in enumerate(words) if j != ak) * fs * .4 * .56 + fs * .12 * len(words))
         y0 = y or 1440; ln = " ".join(words)
         yy, fit = s.cap_y(t0, y0, h, ln, wpx)
         spans = " ".join(f'<span class="w{" k" if j == ak else ""}" id="{i}w{j}">{esc(w)}</span>' for j, w in enumerate(words))
-        inner = f'<span class="box">{spans}</span>' if mode == "pill" else spans
+        inner = f'<span class="box">{spans}</span>' if mode in ("pill", "highlight") else spans
+        if mode == "condensed": inner = f'<span class="in">{spans}</span>'
+        if mode == "stack":
+            sm = " ".join(f'<span class="w" id="{i}w{j}">{esc(w)}</span>' for j, w in enumerate(words) if j != ak)
+            inner = (f'<span class="sm">{sm}</span>' if sm else "") + f'<span class="big w k" id="{i}w{ak}">{esc(words[ak])}</span>' 
         s.body.append(f'<div class="cap cap2 {L["cls"]}" id="{i}" style="top:{yy}px;font-size:{fs * fit:.1f}px;--sw:{min(900, wpx * fit + 120):.0f}px">{inner}</div>')
-        ent = '{opacity:0,y:18,scale:.9},{opacity:1,y:0,scale:1,duration:.16,ease:"back.out(2)"' if mode == "karaoke" else \
-              '{opacity:0,y:14,scale:.96},{opacity:1,y:0,scale:1,duration:.12,ease:"power2.out"'
+        ent = {"karaoke": '{opacity:0,y:18,scale:.9},{opacity:1,y:0,scale:1,duration:.16,ease:"back.out(2)"',
+               "bold": '{opacity:0,scale:.8},{opacity:1,scale:1,duration:.12,ease:"back.out(2.5)"',
+               "outline": '{opacity:0,scale:.55,rotation:-4},{opacity:1,scale:1,rotation:0,duration:.14,ease:"back.out(3)"',
+               "stack": '{opacity:0,y:20},{opacity:1,y:0,duration:.16,ease:"power3.out"',
+               "poem": '{opacity:0,y:6,filter:"blur(6px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.42,ease:"power2.out"',
+               "subtitle": '{opacity:0},{opacity:1,duration:.08,ease:"none"'}.get(mode,
+              '{opacity:0,y:14,scale:.96},{opacity:1,y:0,scale:1,duration:.12,ease:"power2.out"')
         s.T(f'tl.fromTo("#{i}",{ent}}},{t0:.3f});tl.set("#{i}",{{opacity:0}},{t1:.3f});')
         ca = s.w["cap_acc"]
         for j, w in enumerate(c):                                                  # active word lights as it is SAID
@@ -692,6 +739,14 @@ class Reel:
                 s.T(f'tl.set("{sel}",{{opacity:1,color:"{ca}",scale:1.06}},{ta:.3f});')
                 if j + 1 < len(c):
                     s.T(f'tl.set("{sel}",{{color:"{ca if j == ak else "#fff"}",scale:1}},{max(ta + .01, c[j + 1]["start"]):.3f});')
+            elif mode == "bold":          # the word being said turns the accent, then back to white (accent word stays)
+                s.T(f'tl.set("{sel}",{{opacity:1,color:"{ca}"}},{ta:.3f});')
+                if j + 1 < len(c) and j != ak:
+                    s.T(f'tl.set("{sel}",{{color:"#fff"}},{max(ta + .01, c[j + 1]["start"]):.3f});')
+            elif mode == "highlight":     # grey -> ink as it is said
+                if j != ak: s.T(f'tl.set("{sel}",{{color:"#111111"}},{ta:.3f});')
+            elif mode in ("subtitle", "poem", "outline", "stack"):
+                pass                      # whole line shows at once: these looks read as calm text, not karaoke
             else:
                 s.T(f'tl.set("{sel}",{{opacity:1}},{ta:.3f});')
         for tg in geo_t:            # a face move while the chunk is up: re-place it (hard rule)
@@ -803,7 +858,7 @@ def _registry():
         "countup": S.sc_countup, "keynote": S.sc_keynote, "flash": S.sc_flash, "ticklist": S.sc_ticklist, "wipe": S.sc_wipe,
         "stickers": S.sc_stickers, "facewipe": S.sc_facewipe,
         "diagram": D.sc_diagram,
-        "brandmark": ST.sc_brandmark, "statement": ST.sc_statement, "polaroids": ST.sc_polaroids, "grade": ST.sc_grade,
+        "brandmark": ST.sc_brandmark, "statement": ST.sc_statement, "hookbox": ST.sc_hookbox, "polaroids": ST.sc_polaroids, "grade": ST.sc_grade,
         "panels": ST.sc_panels, "montage": ST.sc_montage,
     }
 

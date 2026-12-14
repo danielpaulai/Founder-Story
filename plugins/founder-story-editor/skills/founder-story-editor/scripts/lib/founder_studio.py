@@ -307,8 +307,11 @@ def add_parser(sub):
     prep.add_argument("--out", help="folder for the studio files (default PROJECT/studio)")
     prep.add_argument("--from", type=float, dest="start", default=0.0, help="excerpt start (s)")
     prep.add_argument("--to", type=float, dest="end", help="excerpt end (s)")
-    prep.add_argument("--world", default="brand-ink", choices=("brand-ink", "brand-paper", "brand-red"))
+    prep.add_argument("--world", choices=("brand-ink", "brand-paper", "brand-red"), help="override the style's world")
+    prep.add_argument("--style", default="founder-film", help="editing style preset (edit.py studio edit-styles); default founder-film")
     prep.add_argument("--kit", help="a founder reference kit (e.g. danny): its photos and B-roll are linked into the studio folder")
+    es = actions.add_parser("edit-styles", help="list the editing styles (caption look, world, hook, pace, B-roll, music)")
+    es.add_argument("name", nargs="?")
     kit = actions.add_parser("kit", help="founder reference kits: real photos, B-roll and a line-by-line shot map")
     kit.add_argument("name", nargs="?", help="kit id (omit to list kits)")
     kit.add_argument("--match", help="founder name to find a kit for (e.g. 'Danny Paul')")
@@ -329,7 +332,7 @@ def named_file(directory, name, suffix):
     return file
 
 
-LANE = ("build", "stills", "render", "mix", "all", "prep", "check", "cutcheck", "kit")
+LANE = ("build", "stills", "render", "mix", "all", "prep", "check", "cutcheck", "kit", "edit-styles")
 KITS = Path(__file__).resolve().parents[2] / "kits"
 
 
@@ -343,9 +346,26 @@ def run_lane(args):
     if action == "kit":
         run_kit(args)
         return
+    if action == "edit-styles":
+        from studio.styles import show
+        show(args.name)
+        return
     if action == "prep":
+        import json as _json
         from studio.words import prep
-        prep(args.project, args.out, args.start, args.end, args.world)
+        from studio.styles import STYLES
+        if args.style not in STYLES:
+            raise SystemExit(f"--style must be one of {', '.join(STYLES)}")
+        st = STYLES[args.style]
+        world = args.world or st["world"]
+        prep(args.project, args.out, args.start, args.end, world)
+        spf = (Path(args.out) if args.out else Path(args.project) / "studio") / "spec.json"
+        sp = _json.loads(spf.read_text())
+        sp["edit_style"] = args.style; sp["caption_style"] = st["caption_style"]
+        sp["captions"] = [[0, sp["dur"], st["caption_style"]]]
+        if st["auto_angles"]: sp.setdefault("auto_angles", True)
+        spf.write_text(_json.dumps(sp, indent=1))
+        print(f"style {args.style}: {st['caption_style']} captions, {world}, hook {st['hook']}; brief: edit.py studio edit-styles {args.style}")
         if args.kit:
             src = kit_dir(args.kit)
             out = Path(args.out) if args.out else Path(args.project) / "studio"

@@ -82,6 +82,56 @@ def sc_statement(s, b):
     s.txt(" ".join([b.get("kicker", "")] + [w["text"] for w in words]), t0, t1)
 
 
+# ───────────────────────── hookbox: the opening title in a box (Dec 2026 creator study) ─────────────────────────
+HOOKBOX = ("ink", "accent", "paper", "headline")
+
+
+def sc_hookbox(s, b):
+    """The hook as a title in a box above the head, the way top creators open (references/caption-styles.md).
+    variant: ink    = black box, bold white italic caps (stage keynote look)
+             accent = boxes in the brand colour, bold text, one box per line (street interview look)
+             paper  = white rounded boxes, black bold text, one per line (podcast / interview look)
+             headline = no box: big italic caps in the brand colour with a small caps lead-in (explainer look)
+    keys: t0, t1, lines ["line one", "line two"] (max ~22 characters each, the founder's own words), y (230),
+    at (one time per line, optional: lines land on their words), lead (headline only: small line above)."""
+    t0, t1 = s.at(b["t0"]), s.at(b["t1"]); i = s.id("hk")
+    v = b.get("variant", "ink")
+    if v not in HOOKBOX: raise SystemExit(f"hookbox variant must be one of {HOOKBOX}, got {v!r}")
+    lines = b["lines"]; y = b.get("y", 230)
+    longest = max(len(x) for x in lines)
+    if v == "headline":
+        size = int(max(64, min(132, 900 / (.6 * longest))))
+        lead = (f'<div id="{i}l" style="font-weight:800;font-size:{round(size * .34)}px;letter-spacing:.02em;text-transform:uppercase;'
+                f'color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0">{esc(b.get("lead", ""))}</div>') if b.get("lead") else ""
+        rows = "".join(f'<div id="{i}r{n}" style="font-family:\'IS\';font-weight:800;font-size:{size}px;line-height:.95;text-transform:uppercase;'
+                       f'color:{C.ACC};text-shadow:0 6px 26px rgba(0,0,0,.55);opacity:0">{esc(x)}</div>' for n, x in enumerate(lines))
+        inner = f'<div style="position:absolute;left:60px;right:60px;top:{y}px;text-align:center">{lead}{rows}</div>'
+    else:
+        size = int(max(44, min(78, 860 / (.56 * longest))))
+        bg, fg, rad, ital = {"ink": ("#0B0B0C", "#FFFFFF", 10, True), "accent": (C.ACC, C.ON_ACC, 12, False),
+                             "paper": ("#FFFFFF", "#0B0B0C", 16, False)}[v]
+        rows = "".join(f'<div id="{i}r{n}" style="display:inline-block;background:{bg};color:{fg};padding:8px 24px 12px;border-radius:{rad}px;'
+                       f'margin:{0 if v == "ink" else 6}px 0;font-weight:900;font-size:{size}px;line-height:1.08;letter-spacing:-.02em;'
+                       f'{"font-style:italic;text-transform:uppercase;" if ital else ""}box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0">{esc(x)}</div><br>'
+                       for n, x in enumerate(lines))
+        if v == "ink":   # one box holding every line
+            rows = (f'<div id="{i}r0" style="display:inline-block;background:{bg};color:{fg};padding:14px 30px 18px;border-radius:{rad}px;font-weight:900;'
+                    f'font-style:italic;text-transform:uppercase;font-size:{size}px;line-height:1.04;letter-spacing:-.02em;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0">'
+                    + "<br>".join(esc(x) for x in lines) + '</div>')
+        inner = f'<div style="position:absolute;left:50px;right:50px;top:{y}px;text-align:center">{rows}</div>'
+    sid = _over(s, t0, t1, inner, z=9)
+    n_rows = 1 if v == "ink" else len(lines)
+    ats = b.get("at") or []
+    if v == "headline" and b.get("lead"):
+        s.T(f'tl.fromTo("#{i}l",{{opacity:0,y:12}},{{opacity:1,y:0,duration:.22,ease:"power3.out",immediateRender:false}},{P(t0):.3f});')
+    for n in range(n_rows):
+        ta = s.at(ats[n]) if n < len(ats) else t0 + n * .18
+        s.T(f'tl.fromTo("#{i}r{n}",{{opacity:0,scale:.86,y:10}},{{opacity:1,scale:1,y:0,duration:.16,ease:"back.out(2.2)",immediateRender:false}},{P(ta):.3f});')
+        s.sfx(ta, "tick", -26)
+    s.T(f'tl.to("#{sid}c",{{opacity:0,y:-16,duration:.2,ease:"power2.in"}},{P(t1 - .2):.3f});tl.set("#{sid}c",{{opacity:1,y:0}},{t1 + .01:.3f});')
+    s.txt(" ".join([b.get("lead", "")] + list(lines)), t0, t1)
+
+
 # ───────────────────────── polaroids: archive photos dropping one per word ─────────────────────────
 def sc_polaroids(s, b):
     """Real archive photos in white polaroid frames drop onto a blurred, darkened copy of the first photo, one per word,
