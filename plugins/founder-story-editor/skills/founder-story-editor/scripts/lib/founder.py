@@ -545,6 +545,43 @@ def edit(directory, state, args):
     return output
 
 
+def place_graphic(directory, state, args):
+    """Draw a brand graphic, time each beat to its spoken word and use it as the cutaway for that line."""
+    from . import founder_graphics as graphics
+
+    take = state["take"]
+    if not take:
+        raise ValueError("Add a spoken take before placing a graphic.")
+    if not state.get("brand"):
+        brands.attach(directory, state, brands.default_id())
+    profile, assets = brands.selected(directory, state)
+    spec = graphics.spec_from_args(args)
+    if args.at is None and not args.line:
+        raise ValueError("Give the spoken --line the graphic starts on, or --at SECONDS.")
+    probe_cue = dict(line=args.line or "", at=args.at, nth=args.nth)
+    anchor = cue_time(probe_cue, take)
+    if anchor is None:
+        raise ValueError(f"Could not find the phrase in the take: {args.line}")
+    graphics.validate(dict(spec))
+    labels = spec.get("items") or (spec["text"].split() if spec.get("text") else [str(spec.get("value"))])
+    spec["beats"] = graphics.word_beats(labels, take["words"], anchor, args.seconds)
+    folder = directory / "graphics"
+    folder.mkdir(exist_ok=True)
+    number = max((x["id"] for x in state["cues"]), default=0) + 1
+    if args.still:
+        return graphics.still(spec, profile, assets, folder / f"{number:02d}-{args.kind}.png")
+    path = graphics.render(spec, profile, assets, folder / f"{number:02d}-{args.kind}.mp4")
+    cue = new_cue(state, args.line or f"at {anchor:.2f}s", f"code-drawn {args.kind} graphic", args.seconds, args.at, args.nth)
+    cue.update(status="used", file=str(path), clip_in=0, layout=args.layout, focus_x=0.5, focus_y=0.5, zoom=1.0,
+               dissolve_in=args.dissolve, dissolve_out=args.dissolve, graphic=spec)
+    state["broll_policy"] = "video-first"
+    if str(path) not in state["assets"]:
+        state["assets"].append(str(path))
+    save(directory, state)
+    beats = ", ".join(f"{label.split('|')[-1]} +{beat:.2f}s" for label, beat in zip(labels, spec["beats"]))
+    return f"cue {cue['id']} at {anchor:.2f}s, {args.layout}: {path}\nbeats: {beats}"
+
+
 def parser():
     ap = argparse.ArgumentParser(prog="vs.py founder-story", description=__doc__)
     sub = ap.add_subparsers(dest="action", required=True)
@@ -685,6 +722,32 @@ def parser():
     p.add_argument("--minimum-pause", type=float, default=0.9)
     p.add_argument("--threshold", type=float, default=-38)
     p.add_argument("--transcript", help="optional original word JSON, VTT or SRT; protects speech and retimes captions")
+    from .founder_graphics import KINDS as GRAPHIC_KINDS
+    p = sub.add_parser("graphic", help="draw a Stage Lab diagram or motion scene in the brand and place it on a spoken line")
+    p.add_argument("project")
+    p.add_argument("kind", choices=sorted(GRAPHIC_KINDS))
+    p.add_argument("--line", help="the spoken phrase the graphic starts on")
+    p.add_argument("--nth", type=int, default=1)
+    p.add_argument("--at", type=float, help="start time in seconds instead of a phrase")
+    p.add_argument("--item", action="append", help="one label per beat, in spoken order; 'left|right' or 'when|what' where the kind uses two parts")
+    p.add_argument("--title")
+    p.add_argument("--text", help="statement text; wrap the key word in *asterisks*")
+    p.add_argument("--value", type=float)
+    p.add_argument("--start", type=float)
+    p.add_argument("--prefix")
+    p.add_argument("--suffix")
+    p.add_argument("--label")
+    p.add_argument("--left")
+    p.add_argument("--right")
+    p.add_argument("--seconds", type=float, default=3.5)
+    p.add_argument("--layout", choices=["full", "split"], default="split", help="split keeps the founder on screen below the drawing")
+    p.add_argument("--theme", choices=["light", "dark"], default="light")
+    p.add_argument("--dissolve", type=float, default=0.18)
+    p.add_argument("--still", action="store_true", help="write only a PNG of the finished drawing for review")
+    p = sub.add_parser("graphics-gallery", help="draw every graphic kind in one brand on a contact sheet")
+    p.add_argument("output")
+    p.add_argument("--brand", default=None)
+    p.add_argument("--theme", choices=["light", "dark"], default="light")
     sub.add_parser("brands", help="list saved brand profiles")
     p = sub.add_parser("brand-save", help="save a reusable client kit with its own artwork and typography")
     p.add_argument("id")
@@ -779,6 +842,11 @@ def main(argv, standalone=False):
                 raise ValueError("Use an .mkv filename for lossless mask export.")
             print(matte(args.source, args.output, backend=args.backend, exclude=args.exclude_color))
             return
+        if args.action == "graphics-gallery":
+            from . import founder_graphics as graphics
+            profile, assets = brands.unpack(brands.resolve(args.brand or brands.default_id()))
+            print(graphics.gallery(profile, assets, args.output, args.theme))
+            return
         if args.action == "brands":
             print(f"{brands.HOUSE_ID}  Purely Personal")
             for path in brands.catalog():
@@ -812,6 +880,9 @@ def main(argv, standalone=False):
             state = load_state(directory)
             if standalone and not state.get("brand") and args.action in {"export", "preview", "bundle"}:
                 brands.attach(directory, state, brands.default_id())
+            if args.action == "graphic":
+                print(place_graphic(directory, state, args))
+                return
             if args.action == "bundle":
                 from .founder_project import bundle
 
