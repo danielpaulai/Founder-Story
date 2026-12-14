@@ -40,6 +40,13 @@ def main():
         )
         from lib.founder_studio import TOOLS, ready
         print("Studio tools:", ", ".join(f"{n} ({'ready' if ready(n) else 'run studio setup'})" for n in TOOLS))
+        try:
+            from studio.engine import hyperframes
+            lane = str(hyperframes())
+        except SystemExit:
+            lane = "needs Node 22+ and HyperFrames: run setup_renderer.py"
+        missing = [m for m in ("numpy", "scipy", "soundfile") if not importlib.util.find_spec(m)]
+        print("Studio reel lane:", lane + (f" (missing Python packages: {', '.join(missing)})" if missing else ""))
         return
     try:
         from lib import founder

@@ -260,7 +260,7 @@ def installed_browser():
 
 
 def add_parser(sub):
-    p = sub.add_parser("studio", help="use OpenMontage, Lemo-Opuscar, Remotion, Earshot and VideoLingo")
+    p = sub.add_parser("studio", help="reel lane (prep/build/stills/render/mix/all/check) and the OpenMontage, Lemo-Opuscar, Remotion, Earshot, VideoLingo tools")
     actions = p.add_subparsers(dest="studio_action", required=True)
     actions.add_parser("status")
     setup_parser = actions.add_parser("setup", help="get and prepare pinned upstream tools in the studio cache")
@@ -293,6 +293,24 @@ def add_parser(sub):
     subs.add_argument("output")
     subs.add_argument("--translation", help="matching translated SRT for a bilingual export")
     actions.add_parser("language-server", help="run VideoLingo's upstream local translation and dubbing API")
+    # the studio reel lane (scripts/studio, HyperFrames): one composition per reel on the brand kit
+    for name, text in (("build", "write the reel composition from a studio spec (readcheck gate)"),
+                       ("stills", "draft-render once and pull frames at the given times + a contact sheet"),
+                       ("render", "render the last build to SPEC.video.mp4 (picture only)"),
+                       ("mix", "voice + music + synthesised SFX onto the render, -14 LUFS final"),
+                       ("all", "build, render and mix")):
+        lane = actions.add_parser(name, help=text)
+        lane.add_argument("spec")
+        lane.add_argument("times", nargs="*", type=float)
+    prep = actions.add_parser("prep", help="cut face video, 48 kHz voice, words, face box, brand and a starter spec for the reel lane")
+    prep.add_argument("project")
+    prep.add_argument("--out", help="folder for the studio files (default PROJECT/studio)")
+    prep.add_argument("--from", type=float, dest="start", default=0.0, help="excerpt start (s)")
+    prep.add_argument("--to", type=float, dest="end", help="excerpt end (s)")
+    prep.add_argument("--world", default="brand-ink", choices=("brand-ink", "brand-paper", "brand-red"))
+    check = actions.add_parser("check", help="no-overlap and pace gates on a rendered reel")
+    check.add_argument("spec")
+    check.add_argument("film")
 
 
 def named_file(directory, name, suffix):
@@ -304,8 +322,38 @@ def named_file(directory, name, suffix):
     return file
 
 
+LANE = ("build", "stills", "render", "mix", "all", "prep", "check")
+
+
+def run_lane(args):
+    import subprocess
+    import sys
+    scripts = str(Path(__file__).resolve().parents[1])
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    action = args.studio_action
+    if action == "prep":
+        from studio.words import prep
+        prep(args.project, args.out, args.start, args.end, args.world)
+        return
+    if action == "check":
+        env = {**os.environ, "PYTHONPATH": scripts}
+        results = [subprocess.run([sys.executable, "-m", "studio.checks.overlap_check", args.spec, args.film], env=env).returncode,
+                   subprocess.run([sys.executable, "-m", "studio.checks.pace_check", args.film], env=env).returncode]
+        if any(results):
+            raise SystemExit(1)
+        return
+    from studio.engine import main
+    code = main([action, args.spec, *[str(t) for t in args.times]])
+    if code:
+        raise SystemExit(code)
+
+
 def run(args):
     action = args.studio_action
+    if action in LANE:
+        run_lane(args)
+        return
     if action == "setup":
         selected = tuple(dict.fromkeys(args.tools or TOOLS))
         if set(selected) - set(TOOLS):
