@@ -153,6 +153,13 @@ def sc_panels(s, b):
     panes = ""
     for k, it in enumerate(items):
         y = top0 + k * (h + gap)
+        try:
+            from .scenes_media import _probe, _copy
+            pw, ph = _probe(_copy(s, it["src"])[1])
+            vis = min(1, h / ((1080 - 2 * mg) / pw * ph))   # panel height vs the picture's height at panel width
+            if vis < .6: s.layout.append((str(it["src"]), f"panel shows only {vis:.0%} of its height: use fewer panels or a montage"))
+        except Exception:
+            pass
         media = _media(s, it["src"], t0, t1, f"position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% {round(it.get('crop_y', .4) * 100)}%",
                        it.get("from", 0))
         panes += (f'<div id="{i}p{k}" style="position:absolute;left:{mg}px;top:{y:.0f}px;width:{1080 - 2 * mg}px;height:{h:.0f}px;'

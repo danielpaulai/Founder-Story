@@ -60,7 +60,7 @@ Only one render runs at a time on the machine (a lock in `~/.founder-story-edito
 - Times are seconds, or a spoken word: `"Finland"`, `"I#7"` (the 7th time "I" is said), `"work+0.25"`, `"step#2-0.1"`.
 - `brand`: the folder `prep` wrote, a saved kit id, or a `.brand.zip`.
 - `spell`: how a word is written in captions. Captions never invent spellings; only these replace the transcript.
-- `music` is optional: `under` = dB under the voice, `start` = when it fades in, `dips` = 6 dB lower spans.
+- `music` is optional (founder stories: a reflective cinematic underscore, never a celebration track): `under` = dB under the voice, `start` = when it fades in, `dips` = 6 dB lower spans.
 - `out_nomusic`: also write a version with voice and effects only.
 - `face_full_scale` (1.22), `face_native_w` (caps magnification at 1.5x the source), `auto_angles` (true or
   `{min_hold, every, max_gap}`: hard wide/close cuts on sentence starts inside long card or split holds), `angle_zoom` (1.25).
@@ -124,7 +124,9 @@ Core
 
 Media
 - `screen`: a real clip or photo in a rounded window: `src`, `frame` browser|phone|none, `box`, `crop`, `zooms`, `rings`,
-  `clicks`, `chip`. Use: B-roll, the first post, a screenshot.
+  `clicks`, `chip`. Use: B-roll, the first post, a screenshot. `fit` defaults to `contain` for frame none/phone without
+  a `crop`: the window takes the picture's own shape inside `box` (centred, `valign` middle|top), never past `max_mag`
+  1.5x, so nothing is cut. `fit: cover` (browser default) fills the box and crops.
 - `story3`: three proof cards land together with a bold title. Use: three receipts (posts, press, photos).
 - `compare`: before card, a drawn arrow, after card (`left`, `right`, `arrow_at`), or a numbered list variant.
 
@@ -132,7 +134,7 @@ Journey (not in founder stories: hard rule 3)
 - `transit`: a route map that draws station by station: `stations [{label, at}]`, `shape` step|flat, `branch`, `counter`.
   Use: moves, career steps, "from A to B".
 
-Archive
+Archive (archival looks: prints go grey and the loupe magnifies; not for a founder's real photos)
 - `lighttable`: screenshots on a light table, one lifts and comes alive (`items`, `alive_at`, `strike_at`).
 - `evidence`: an investigation board with pinned photos, notes and strings (`items`, `strings`, `marks`, `zoom`).
 - `headline`: a news-style card; `source` and `date` are required. Use: press coverage, a real announcement.
@@ -168,6 +170,9 @@ Diagram (teaching reels only, never in a founder story: hard rule 3)
   downloaded once and checksum-verified; needs `opencv-python-headless`) and fails on any look away from the lens
   >= 0.3 s unless the face is hidden then (built spec) or the span is in spec `gaze_ok [[t0, t1, "why"]]`.
 - captions: a caption is skipped while its words are already on screen (no word shown twice).
+- `layoutcheck` (every build, HARD): fails when a window shows less than 75 % of a picture's width or height (a cropped
+  head), a picture is blown up past 1.5x, or a panel shows less than 60 % of its clip. Waive a reviewed item with spec
+  `layout_ok: ["src", ...]`.
 - readcheck (every build): each text must stay up 0.6 s + 0.22 s per word. A FAIL stops the build (exit 2): move `t1`
   later or land the text on an earlier word.
 - `studio check`: overlap gate (nothing within 40 px of a held face card; the video fills the card) and pace gate

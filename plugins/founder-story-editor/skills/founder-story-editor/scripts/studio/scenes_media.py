@@ -47,6 +47,12 @@ def sc_screen(s, b):
     bar = 0 if frame in ("phone", "none") else 64
     vw, vh = w, h - bar                                   # visible screen area inside the window
     rel, path = _copy(s, b["src"]); sw, sh = _probe(path)
+    fit = b.get("fit") or ("cover" if frame == "browser" or "crop" in b else "contain")
+    if fit == "contain":   # the window takes the picture's own shape inside the box: nothing cropped, never past 1.5x
+        k0 = min(vw / sw, vh / sh, b.get("max_mag", 1.5))
+        nw, nh = round(sw * k0), round(sh * k0)
+        l, tp = round(l + (w - nw) / 2), round(tp + (vh - nh) / 2 if b.get("valign", "middle") == "middle" else tp)
+        w, h = nw, nh + bar; vw, vh = nw, nh
     cx, cy, cw, ch = b.get("crop", [0, 0, 1, 1])
     # element size so the crop region covers the visible area (object-fit: cover, centred on the crop)
     k = max(vw / (cw * sw), vh / (ch * sh)); ew, eh = sw * k, sh * k
@@ -54,6 +60,10 @@ def sc_screen(s, b):
     zmax = max([1] + [z.get("z", 1) for z in b.get("zooms", [])])
     mag = k * zmax
     if mag > 1.5: print(f"screen WARN {b['src']}: magnified {mag:.2f}x native (>1.5x looks soft): record at a higher resolution or crop less")
+    shown_w, shown_h = vw / (ew / sw) / sw, vh / (eh / sh) / sh   # share of the picture visible in the window
+    if "crop" not in b and (shown_w < .75 or shown_h < .75):
+        s.layout.append((str(b["src"]), f"screen window shows only {shown_w:.0%} x {shown_h:.0%} of it (cropped)"))
+    if mag > 1.5 + 1e-3 and zmax <= 1: s.layout.append((str(b["src"]), f"magnified {mag:.2f}x"))
     is_vid = path.suffix.lower() in (".mp4", ".mov", ".webm", ".m4v")
     media = (f'<video id="{i}v" class="clip" src="{rel}" muted playsinline data-start="{t0:.3f}" data-duration="{t1 - t0:.3f}" '
              f'data-media-start="{b.get("from", 0)}" style="position:absolute;left:{ex:.1f}px;top:{ey:.1f}px;width:{ew:.1f}px;height:{eh:.1f}px"></video>'

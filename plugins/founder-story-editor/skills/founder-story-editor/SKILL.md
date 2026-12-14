@@ -17,7 +17,10 @@ Purely Personal uses Rethink Sans for both the opening title and subtitles. Head
 2. **No script reading on camera.** Any look away from the lens of 0.3 s or more (at a script, a laptop, notes) is cut out, or the face is hidden under full-screen real B-roll for that span. Never show it. A smile tilt or a blink checked by eye on a 5 fps strip can be marked `gaze_ok` with the reason.
 3. **No frameworks in a story.** A founder story is not a lesson: no Stage Lab or teaching diagrams, staircases, route maps, funnels, numbered steps or invented titles ("Any work", "The 3 phases"). Show the line with the founder's real photos and footage (kit first), the founder's own words as statements, and the numbers they actually say.
 4. **Never the same words twice on screen.** A caption is skipped while the same words are already on screen as a title, label or chip (the engine does this). Labels use the founder's own words.
-5. **Gate.** `edit.py studio cutcheck TAKE [SPEC]` re-listens to the cut and watches the head. It must PASS on the prepared take before any graphics work, and `studio check` runs it again on the final. A FAIL is never delivered.
+5. **Every picture shown whole.** Photos and B-roll keep their own shape (no heads or faces cropped, never past 1.5x, real photos in colour, no magnifier/loupe effects); `layoutcheck` fails the build otherwise.
+6. **Titles and labels never on the face.** Logo top-left, titles above the face card, labels above the picture.
+7. **Story music, not celebration music.** A reflective cinematic underscore (piano, strings, pads) lifting gently at the turn, 12-16 dB under the voice; never party or hype tracks.
+8. **Gate.** `edit.py studio cutcheck TAKE [SPEC]` re-listens to the cut and watches the head. It must PASS on the prepared take before any graphics work, and `studio check` runs it again on the final. A FAIL is never delivered.
 
 ## Session workbooks
 

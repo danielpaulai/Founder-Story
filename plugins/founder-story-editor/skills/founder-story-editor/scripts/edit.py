@@ -29,18 +29,18 @@ def main():
             )
             print(f"{name}: {shutil.which(name) or fallback}")
         for module, use in (
-            ("PIL", "required for rendering, install Pillow >= 10.1"),
-            ("numpy", "optional for automatic mic sync and subject effects"),
-            ("onnxruntime", "optional for automatic subject masks and relighting"),
-            ("faster_whisper", "optional when matching subtitles are supplied; studio cutcheck re-listens with it"),
-            ("cv2", "needed by studio cutcheck to catch script glances: pip install opencv-python-headless"),
+            ("PIL", "MISSING: required for rendering (run setup again)"),
+            ("numpy", "MISSING: needed for the film, sound effects and mic sync (run setup again)"),
+            ("onnxruntime", "MISSING: subject masks and relighting (run setup again)"),
+            ("faster_whisper", "MISSING: transcription and the cut check (run setup again)"),
+            ("cv2", "MISSING: the cut check that catches script glances (run setup again)"),
         ):
             print(f"{module}: {'available' if importlib.util.find_spec(module) else use}")
         print(
             f"Treg CLI: {shutil.which('treg') or 'optional; a connected Treg tool can also search public references'}"
         )
         from lib.founder_studio import TOOLS, ready
-        print("Studio tools:", ", ".join(f"{n} ({'ready' if ready(n) else 'run studio setup'})" for n in TOOLS))
+        print("Extra studio tools (not needed for /edit):", ", ".join(f"{n} ({'ready' if ready(n) else 'add with studio setup'})" for n in TOOLS))
         try:
             from studio.engine import hyperframes
             lane = str(hyperframes())
@@ -48,6 +48,13 @@ def main():
             lane = "needs Node 22+ and HyperFrames: run setup_renderer.py"
         missing = [m for m in ("numpy", "scipy", "soundfile") if not importlib.util.find_spec(m)]
         print("Studio reel lane:", lane + (f" (missing Python packages: {', '.join(missing)})" if missing else ""))
+        need = [m for m in ("PIL", "numpy", "scipy", "soundfile", "faster_whisper", "cv2") if not importlib.util.find_spec(m)]
+        if not shutil.which("ffmpeg") and not importlib.util.find_spec("imageio_ffmpeg"): need.append("ffmpeg")
+        if "Node" in lane or "setup_renderer" in lane: need.append("motion engine (Node.js 22+ and HyperFrames)")
+        if need:
+            print("\nNOT READY: " + ", ".join(need) + ". Run /founder-story-editor:setup again (install Node.js 22+ from nodejs.org first if it is named).")
+        else:
+            print("\nREADY: everything /founder-story-editor:edit needs is installed. Next step: open your video folder and run /founder-story-editor:edit.")
         return
     try:
         from lib import founder

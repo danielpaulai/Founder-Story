@@ -20,7 +20,8 @@ def main():
     if not shutil.which("ffprobe"):
         requirements.append(("import av", "av"))
     requirements += [("import numpy", "numpy"), ("import scipy", "scipy"), ("import soundfile", "soundfile")]   # studio lane: SFX + mix
-    requirements += [("import cv2", "opencv-python-headless"), ("import faster_whisper", "faster-whisper")]   # studio cutcheck: script glances + re-listen
+    requirements += [("import cv2", "opencv-python-headless"), ("import faster_whisper", "faster-whisper"),   # transcription + cut check
+                     ("import onnxruntime", "onnxruntime")]   # subject masks and relighting
     missing = [package for check, package in requirements
                if subprocess.run([python, "-c", check], capture_output=True).returncode]
     if missing:

@@ -220,6 +220,7 @@ class Reel:
         s.geo = []   # (t, (l, t, w, h, x, y, scale) | None): where the face is on screen, for caption placement
         s.n = 0
         s.cap_moves = []
+        s.layout = []   # (beat, problem): media cropped hard or magnified, checked by layoutcheck
         s.words = json.load(open(s.rel(spec["words"])))["words"]
 
     def rel(s, p): return p if os.path.isabs(p) else str((s.sp.parent / p).resolve())
@@ -778,7 +779,16 @@ window.__timelines=window.__timelines||{{}};window.__timelines["reel"]=tl;
         (s.proj / "index.html").write_text(doc)
         json.dump(sorted(s.ev, key=lambda e: e["t"]), open(s.sp.with_suffix(".events.json"), "w"), indent=0)
         print("built", s.proj / "index.html", f"({s.wname}, {len(sp['beats'])} beats, {len(s.js)} js lines, {len(s.ev)} sfx events)")
-        return s.readcheck()
+        return s.readcheck() & s.layoutcheck()
+
+    def layoutcheck(s):
+        """HARD: real photos and B-roll are shown whole (heads, faces, the thing that matters): no window may cut away
+        more than a quarter of a picture's height or width, or blow it up past 1.5x. spec "layout_ok": ["src", ...] waives
+        a reviewed item."""
+        ok = set(s.spec.get("layout_ok") or [])
+        bad = [f"  {src}: {why}" for src, why in s.layout if src not in ok]
+        print("layoutcheck:", "PASS" if not bad else "FAIL\n" + "\n".join(bad) + "\n  fix: frame \"none\" + no crop (the window takes the picture's shape), a box closer to its shape, or a montage")
+        return not bad
 
 
 # ───── scenes: explicit allow-list (no glob: nothing unported can ever load) ─────
