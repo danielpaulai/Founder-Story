@@ -112,9 +112,9 @@ For a depth headline, run `subject PROJECT --title "MY STORY" --from 0.15 --to 2
 - Inspect the rendered `review.jpg` and play the MP4. Check the first frame, timing of the cutaway, legibility, logo, handle and final invitation. Apply the founder’s changes, then `export PROJECT --mode say-it` or `show-it`. Each generation gets its own folder.
 - Return the MP4, cover, post caption, editable SRT and visual review. Use `bundle PROJECT STORY.edit.zip` for a portable edit with the selected take, cutaways, backgrounds, music and pinned brand. A different chat can restore it. Unselected uploads can be added later.
 
-## Five studio tools
+## Five studio tools (optional extras, not needed for /edit)
 
-Run `studio status` through the same bundled editor. On a new machine run `studio setup` once. The complete private Mac archive supports `studio setup --offline` with Python 3.12 on Apple Silicon. The private Claude plugin includes OpenMontage, Lemo-Opuscar, Earshot and VideoLingo runtime sources, all 99 Lemo style guides, and the Remotion core and rendering packages. Setup installs host dependencies with npm and pip. Remotion graphics and Lemo films automatically use an available Chrome or Chromium installation. The explicit override is `FOUNDER_STUDIO_CHROME`. The compact installer can fetch the pinned releases on hosts that permit internet access and package installation. The installed files live under `~/.local/share/founder-story-editor/studio`, or `FOUNDER_STUDIO_HOME`. All five tools are callable from this editor.
+`/founder-story-editor:edit` never needs these. They are not inside the plugin. Use them only when the founder asks for one by name. On that machine run `studio setup` once: it downloads the pinned upstream releases (OpenMontage, Lemo-Opuscar, Earshot, VideoLingo, Remotion) into `~/.local/share/founder-story-editor/studio`, or `FOUNDER_STUDIO_HOME`, and installs their dependencies with npm and pip. Then `studio status` shows what is ready. Until setup has run, these commands say so and stop. Remotion graphics and Lemo films use an available Chrome or Chromium; override with `FOUNDER_STUDIO_CHROME`.
 
 | Need | Command |
 | --- | --- |
@@ -124,7 +124,7 @@ Run `studio status` through the same bundled editor. On a new machine run `studi
 | Generate original Earshot sound effects | `studio effect "soft stylus tap" OUTPUT.wav`. Audition it against the spoken line. |
 | Typeset or localize a locked edit with VideoLingo | `studio subtitles SOURCE.srt OUTPUT-DIRECTORY --translation TRANSLATED.srt` writes the timed ASS layers, their font files and licences, and `ffmpeg-filters.txt`. Burn from this output folder using that filter chain. Inspect bilingual placement in the platform preview. `studio language-server` launches upstream translation and dubbing with its configured providers. |
 
-The full private Mac bundle contains upstream software acquired for the owner's film work. Client installations can use the compact plugin and fetch the projects directly under their respective terms. For commercial distribution of Lemo's current guides, consult the upstream licence. Remotion's company terms apply to qualifying organisations. [Lemo licence](https://github.com/lemomo-ai/lemo-opuscar#licence) · [Remotion licence](https://www.remotion.dev/docs/license/pricing)
+Each tool is fetched from its own project under its own terms. For commercial distribution of Lemo's current guides, consult the upstream licence. Remotion's company terms apply to qualifying organisations. [Lemo licence](https://github.com/lemomo-ai/lemo-opuscar#licence) · [Remotion licence](https://www.remotion.dev/docs/license/pricing)
 
 ## Claude Code and music on every edit
 
