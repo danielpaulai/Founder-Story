@@ -27,8 +27,12 @@ edit.py studio stills SPEC.json 1.5 4 9    one draft render, frames at those tim
 edit.py studio render SPEC.json            picture only -> SPEC.video.mp4 (renders the last build)
 edit.py studio mix    SPEC.json            voice + music + sound effects -> spec "out", -14 LUFS
 edit.py studio all    SPEC.json            build + render + mix
-edit.py studio check  SPEC.json FILM.mp4   no-overlap gate and pace gate
+edit.py studio check  SPEC.json FILM.mp4   cut gate, no-overlap gate and pace gate
+edit.py studio cutcheck TAKE.mp4 [SPEC]    HARD: no repeated word / phrase / line, no uncovered script glance
+edit.py studio kit [NAME] [--match NAME]   founder reference kits (real photos, B-roll, KIT.md shot map)
 ```
+
+`prep --kit danny` links a kit into the studio folder as `kit/` (use `kit/photos/<name>.jpg`, `kit/broll/<name>.mp4`).
 
 `prep` needs a project whose take has been prepared and transcribed. It writes into `PROJECT/studio/` (or `--out`):
 `face.mp4` (the take or the excerpt, 1080x1920, keyframe every second, no sound), `voice48.wav`, `words.json`
@@ -94,6 +98,20 @@ the build stops and says so. Captions stay above y 1770 (platform UI).
 Fonts: the kit's heading, heading-italic and body fonts (copied into each reel); JetBrains Mono for small labels.
 Every scene colour is computed from the world at build time; source design colours are re-hued onto the kit accent.
 
+## Story scenes (founder stories: use these first)
+
+- `brandmark`: logo + handle top-left for the whole reel (`white`/`hide` spans for light shots / full-screen moments).
+- `statement`: a two-level title OFF the face: small italic kicker + huge caps words that land per word
+  (`kicker`, `kicker_at`, `words [{text, at, accent}]`, `y`, `size` auto to one line). The founder's own words only.
+- `polaroids`: real photos drop as white-framed prints over a blurred copy, one per word, optional red `stamp`.
+- `grade`: colour mood on the face for a span: `look` desat (the loss, ~55 %), mono, dim; warm return on `t1`.
+- `panels`: N stacked rounded clips, each with big caps text on its word (e.g. NO PLAN / NO NICHE / NO CLIENTS).
+- `montage`: hard cuts per word through real clips/photos with accent labels; default fit `contain` (blurred
+  backdrop + exact-size window, never magnified past `max_mag` 1.5). Use to cover a script glance with real footage.
+
+Frame-study defaults (68 reels studied frame by frame): change the picture every 1.1-1.6 s, punch x1.2 on cuts only,
+slow push about +2.5 %/s, loss beat desaturated not black and white, end on the founder's face (never on black).
+
 ## Scenes (`beats`, each `{"type": ..., "t0", "t1", ...}`)
 
 Core
@@ -110,7 +128,7 @@ Media
 - `story3`: three proof cards land together with a bold title. Use: three receipts (posts, press, photos).
 - `compare`: before card, a drawn arrow, after card (`left`, `right`, `arrow_at`), or a numbered list variant.
 
-Journey
+Journey (not in founder stories: hard rule 3)
 - `transit`: a route map that draws station by station: `stations [{label, at}]`, `shape` step|flat, `branch`, `counter`.
   Use: moves, career steps, "from A to B".
 
@@ -132,7 +150,7 @@ Stats
 - `stickers`: handwritten tag stickers on a card or the face (`items [{text, at, x, y, tone, arrow}]`).
 - `facewipe`: a shaped wipe that reveals or hides the face (`t`/`at`, `dir`, `shape`); pair with a face_track entry.
 
-Diagram
+Diagram (teaching reels only, never in a founder story: hard rule 3)
 - `diagram`: a teaching drawing that draws itself above the face: elements from a shape library (node, arrow, road,
   ladder, block, mountain, flag, door, loop, scale, funnel, iceberg, timeline, ...), each on its word, ONE accent element,
   a punch line (`"Built *my own*"`), themes glass|chalk|neon|blueprint|paper, `face_top`. Lay it out from a scenario:
@@ -145,6 +163,11 @@ Diagram
 
 ## Gates
 
+- `studio cutcheck` (HARD): re-transcribes the cut verbatim (mlx-whisper, else faster-whisper large-v3-turbo) and fails
+  on a doubled word, a 3+ word phrase said twice or a repeated line; watches the head 5x a second (YuNet, OpenCV Zoo,
+  downloaded once and checksum-verified; needs `opencv-python-headless`) and fails on any look away from the lens
+  >= 0.3 s unless the face is hidden then (built spec) or the span is in spec `gaze_ok [[t0, t1, "why"]]`.
+- captions: a caption is skipped while its words are already on screen (no word shown twice).
 - readcheck (every build): each text must stay up 0.6 s + 0.22 s per word. A FAIL stops the build (exit 2): move `t1`
   later or land the text on an earlier word.
 - `studio check`: overlap gate (nothing within 40 px of a held face card; the video fills the card) and pace gate

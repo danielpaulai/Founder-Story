@@ -34,7 +34,6 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent
 DATA = Path(os.environ.get("FOUNDER_STUDIO_HOME", "~/.founder-story-editor")).expanduser()
 HF_VERSION = "0.8.185"
-DEV_HF = Path("/Users/macbook/Desktop/Malik Muzamil/Malik Build/Content System/Motion Content System/_System/engine/node_modules/.bin/hyperframes")
 ENV = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_SKIP_SKILLS": "1"}
 W, H = 1080, 1920
 WORLD_NAMES = ("brand-ink", "brand-paper", "brand-red")
@@ -42,7 +41,7 @@ WORLD_NAMES = ("brand-ink", "brand-paper", "brand-red")
 
 def hyperframes():
     """the HyperFrames CLI: $FOUNDER_HYPERFRAMES, then the plugin's own install, then a local development install"""
-    for c in (os.environ.get("FOUNDER_HYPERFRAMES"), DATA / "engine" / "node_modules" / ".bin" / "hyperframes", DEV_HF):
+    for c in (os.environ.get("FOUNDER_HYPERFRAMES"), DATA / "engine" / "node_modules" / ".bin" / "hyperframes"):
         if c and Path(c).is_file():
             return Path(c)
     raise SystemExit("HyperFrames is not installed: run `python3 setup_renderer.py` (needs Node 22 or later), "
@@ -636,11 +635,19 @@ class Reel:
                 if a <= t < b: return l
             return None
         geo_t = sorted(tg for tg, _ in s.geo)
+        nw = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+        shown = [(set(nw(x) for x in tx.split() if len(nw(x)) > 1), on, off) for tx, on, off, _ in s.texts]
+        s.cap_dupes = 0
         for k, c in enumerate(chunks):
             t0 = c[0]["start"]; t1 = chunks[k + 1][0]["start"] if k + 1 < len(chunks) else c[-1]["end"] + .3
             t1 = min(t1, c[-1]["end"] + .6)
             l = look_at(t0 + .01)
             if not l: continue
+            # HARD RULE: never say the same words twice on screen. A caption whose words are already on screen
+            # (a statement title, a label, a chip) is skipped while that text is up.
+            cw = [nw(w["word"]) for w in c if len(nw(w["word"])) > 1]
+            if cw and any(on - .35 <= c[-1]["start"] and t0 <= off - .1 and sum(x in ws for x in cw) / len(cw) >= .6 for ws, on, off in shown):
+                s.cap_dupes += 1; continue
             mode, y = l if isinstance(l, tuple) else (l, None)
             big = 1.0
             if style and mode in ("F", "G"): big = 1.15 if mode == "F" else 1.0; mode = style
@@ -726,7 +733,9 @@ class Reel:
                     if e[2] and e[1] != "angle" and not (k + 1 < len(nb) and nb[k + 1][1] == "angle")]
             s.auto_angles(held)
         s.geo.sort(key=lambda g: g[0])
+        json.dump([[round(t, 3), g is not None] for t, g in s.geo], open(s.proj / "face_on.json", "w"))   # for checks.cut_check
         s.captions([(c[0], c[1], (c[2], c[3]) if len(c) > 3 else c[2]) for c in sp.get("captions") or [[0, sp["dur"], sp.get("caption_style") or "G"]]])
+        if getattr(s, "cap_dupes", 0): print(f"captions: {s.cap_dupes} chunks skipped (their words are already on screen)")
         if s.cap_moves: print(f"captions: {len(s.cap_moves)} moved off the face (below the chin / card), e.g. " + "; ".join(f"{m[0]}s {m[1]}->{m[2]}" for m in s.cap_moves[:4]))
         blobs = "".join(f'<div class="blob" id="bl{k}" style="left:{x - r}%;top:{y - r * .56}%;width:{r * 2}%;height:{r * 1.12}%;background:{c};opacity:{o}"></div>'
                         for k, (c, o, x, y, r) in enumerate(w["blobs"]))
@@ -774,7 +783,7 @@ window.__timelines=window.__timelines||{{}};window.__timelines["reel"]=tl;
 
 # ───── scenes: explicit allow-list (no glob: nothing unported can ever load) ─────
 def _registry():
-    from studio import scenes_archive as A, scenes_diagram as D, scenes_journey as J, scenes_media as M, scenes_stats as S
+    from studio import scenes_archive as A, scenes_diagram as D, scenes_journey as J, scenes_media as M, scenes_stats as S, scenes_story as ST
     return {
         "logo": Reel.sc_logo, "pills": Reel.sc_pills, "chart": Reel.sc_chart, "mark": Reel.sc_mark, "result": Reel.sc_result,
         "screen": M.sc_screen, "story3": M.sc_story3, "compare": M.sc_compare,
@@ -784,6 +793,8 @@ def _registry():
         "countup": S.sc_countup, "keynote": S.sc_keynote, "flash": S.sc_flash, "ticklist": S.sc_ticklist, "wipe": S.sc_wipe,
         "stickers": S.sc_stickers, "facewipe": S.sc_facewipe,
         "diagram": D.sc_diagram,
+        "brandmark": ST.sc_brandmark, "statement": ST.sc_statement, "polaroids": ST.sc_polaroids, "grade": ST.sc_grade,
+        "panels": ST.sc_panels, "montage": ST.sc_montage,
     }
 
 

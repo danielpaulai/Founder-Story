@@ -11,6 +11,14 @@ For a visual walkthrough, share the [interactive workflow map](https://purely-pe
 
 Purely Personal uses Rethink Sans for both the opening title and subtitles. Headline Cut pairs a Rethink Sans italic lead with upright bold payoffs. On a new edit of an older Purely Personal project, run `brand-use PROJECT purely-personal` to refresh its pinned fonts before previewing. For client projects, use the client’s selected kit.
 
+## Hard rules (every founder story, no exceptions)
+
+1. **Nothing said twice.** No doubled word ("Maybe maybe"), no phrase said twice ("someone gave me a chance to be a trainer… someone gave me a chance to be a speaker"), no line repeated later as a callback, no second take left in. Keep the single best, on-camera take of each line. When the founder restates a line, keep one version (trim the repeated part where the cut stays clean, e.g. "Then someone gave me a chance to be a speaker").
+2. **No script reading on camera.** Any look away from the lens of 0.3 s or more (at a script, a laptop, notes) is cut out, or the face is hidden under full-screen real B-roll for that span. Never show it. A smile tilt or a blink checked by eye on a 5 fps strip can be marked `gaze_ok` with the reason.
+3. **No frameworks in a story.** A founder story is not a lesson: no Stage Lab or teaching diagrams, staircases, route maps, funnels, numbered steps or invented titles ("Any work", "The 3 phases"). Show the line with the founder's real photos and footage (kit first), the founder's own words as statements, and the numbers they actually say.
+4. **Never the same words twice on screen.** A caption is skipped while the same words are already on screen as a title, label or chip (the engine does this). Labels use the founder's own words.
+5. **Gate.** `edit.py studio cutcheck TAKE [SPEC]` re-listens to the cut and watches the head. It must PASS on the prepared take before any graphics work, and `studio check` runs it again on the final. A FAIL is never delivered.
+
 ## Session workbooks
 
 When asked for the pre-session or during-session document, provide the corresponding original HTML workbook. For both, run `python3 scripts/edit.py session-guides OUTPUT-DIRECTORY` and link both HTML files separately. The finished files also ship in `guides/` next to this SKILL.md and can be copied directly to the host's downloadable outputs. They work offline in a browser. The founder can export the pre-session brief as JSON, import it in the during-session workbook, and export cue decisions and a Markdown handoff. If they attach a brief, use its story, named media and approvals for the edit. Request the actual recordings or missing footage. A filename entered in the brief describes an asset.

@@ -32,7 +32,8 @@ def main():
             ("PIL", "required for rendering, install Pillow >= 10.1"),
             ("numpy", "optional for automatic mic sync and subject effects"),
             ("onnxruntime", "optional for automatic subject masks and relighting"),
-            ("faster_whisper", "optional when matching subtitles are supplied"),
+            ("faster_whisper", "optional when matching subtitles are supplied; studio cutcheck re-listens with it"),
+            ("cv2", "needed by studio cutcheck to catch script glances: pip install opencv-python-headless"),
         ):
             print(f"{module}: {'available' if importlib.util.find_spec(module) else use}")
         print(
