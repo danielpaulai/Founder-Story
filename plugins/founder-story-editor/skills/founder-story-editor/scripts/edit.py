@@ -32,7 +32,8 @@ def main():
             ("PIL", "required for rendering, install Pillow >= 10.1"),
             ("numpy", "optional for automatic mic sync and subject effects"),
             ("onnxruntime", "optional for automatic subject masks and relighting"),
-            ("faster_whisper", "optional when matching subtitles are supplied"),
+            ("faster_whisper", "optional when matching subtitles are supplied; studio cutcheck re-listens with it"),
+            ("cv2", "needed by studio cutcheck to catch script glances: pip install opencv-python-headless"),
         ):
             print(f"{module}: {'available' if importlib.util.find_spec(module) else use}")
         print(
@@ -40,6 +41,13 @@ def main():
         )
         from lib.founder_studio import TOOLS, ready
         print("Studio tools:", ", ".join(f"{n} ({'ready' if ready(n) else 'run studio setup'})" for n in TOOLS))
+        try:
+            from studio.engine import hyperframes
+            lane = str(hyperframes())
+        except SystemExit:
+            lane = "needs Node 22+ and HyperFrames: run setup_renderer.py"
+        missing = [m for m in ("numpy", "scipy", "soundfile") if not importlib.util.find_spec(m)]
+        print("Studio reel lane:", lane + (f" (missing Python packages: {', '.join(missing)})" if missing else ""))
         return
     try:
         from lib import founder

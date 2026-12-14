@@ -1,0 +1,261 @@
+{
+ "id": "danny",
+ "name": "Danny Paul (Purely Personal)",
+ "match": [
+  "danny",
+  "danny paul",
+  "daniel paul",
+  "danielpaul.ai",
+  "purely personal"
+ ],
+ "brand": "purely-personal",
+ "source": "Danny's own Instagram reels (@danielpaul.ai), text crops removed, 720 px wide",
+ "photos": {
+  "street_hoodie": {
+   "file": "photos/street_hoodie.jpg",
+   "what": "Young Danny with a travel bag on a Finnish street (faded, archival)",
+   "beats": [
+    "moved to Finland",
+    "20 years ago"
+   ]
+  },
+  "snow_parka": {
+   "file": "photos/snow_parka.jpg",
+   "what": "In a red snow parka, first Finnish winter",
+   "beats": [
+    "Finland",
+    "didn't speak the language"
+   ]
+  },
+  "bw_train": {
+   "file": "photos/bw_train.jpg",
+   "what": "Black-and-white photo on a train, early years",
+   "beats": [
+    "didn't know anyone"
+   ]
+  },
+  "lake": {
+   "file": "photos/lake.jpg",
+   "what": "By a lake under a Finnish bridge",
+   "beats": [
+    "didn't know anyone",
+    "Finland"
+   ]
+  },
+  "dance": {
+   "file": "photos/dance.jpg",
+   "what": "His dance-school event: he leads a 10,000-person warm-up",
+   "beats": [
+    "built something of my own",
+    "five branches"
+   ]
+  },
+  "young_stripes": {
+   "file": "photos/young_stripes.jpg",
+   "what": "Young Danny at a radio studio",
+   "beats": [
+    "step by step"
+   ]
+  },
+  "young_suit": {
+   "file": "photos/young_suit.jpg",
+   "what": "Young Danny in a suit at a desk",
+   "beats": [
+    "built something of my own"
+   ]
+  },
+  "young_hoodie": {
+   "file": "photos/young_hoodie.jpg",
+   "what": "Portrait, knitted hoodie",
+   "beats": [
+    "step by step"
+   ]
+  },
+  "kiyosaki": {
+   "file": "photos/kiyosaki.jpg",
+   "what": "Handshake with Robert Kiyosaki at the Singapore event",
+   "beats": [
+    "Robert Kiyosaki"
+   ]
+  },
+  "interview": {
+   "file": "photos/interview.jpg",
+   "what": "Seated interview at a Success Resources backdrop",
+   "beats": [
+    "Success Resources",
+    "big companies"
+   ]
+  },
+  "still_hero_crowd": {
+   "file": "photos/still_hero_crowd.jpg",
+   "what": "Still: back view toward a huge seated hall",
+   "beats": [
+    "thousands of founders"
+   ]
+  },
+  "still_conference": {
+   "file": "photos/still_conference.jpg",
+   "what": "Still: speaking at a conference",
+   "beats": [
+    "stages"
+   ]
+  },
+  "still_ballroom": {
+   "file": "photos/still_ballroom.jpg",
+   "what": "Still: big ballroom stage",
+   "beats": [
+    "stages",
+    "now"
+   ]
+  },
+  "still_teaching": {
+   "file": "photos/still_teaching.jpg",
+   "what": "Still: teaching with a headset",
+   "beats": [
+    "trainer"
+   ]
+  },
+  "still_curtain": {
+   "file": "photos/still_curtain.jpg",
+   "what": "Still: backstage walk-out",
+   "beats": [
+    "speaker"
+   ]
+  },
+  "still_stage_green": {
+   "file": "photos/still_stage_green.jpg",
+   "what": "Still: on stage with the audience in front",
+   "beats": [
+    "stages in multiple countries"
+   ]
+  },
+  "still_zoom_grid": {
+   "file": "photos/still_zoom_grid.jpg",
+   "what": "Still: online cohort on a Zoom grid",
+   "beats": [
+    "thousands of founders"
+   ]
+  }
+ },
+ "broll": {
+  "forest_road": {
+   "file": "broll/forest_road.mp4",
+   "what": "Walks toward camera on a forest road (Finland look)",
+   "beats": [
+    "moved to Finland"
+   ]
+  },
+  "home_desk": {
+   "file": "broll/home_desk.mp4",
+   "what": "Small home desk, laptop, eating from a bowl",
+   "beats": [
+    "garage",
+    "opened LinkedIn",
+    "on my own"
+   ]
+  },
+  "night_seat": {
+   "file": "broll/night_seat.mp4",
+   "what": "Night seat, head on hand, thinking",
+   "beats": [
+    "what is my future",
+    "watched it all disappear"
+   ]
+  },
+  "glass_tower": {
+   "file": "broll/glass_tower.mp4",
+   "what": "Sits outside a glass tower with a laptop",
+   "beats": [
+    "COVID",
+    "no plan"
+   ]
+  },
+  "typing": {
+   "file": "broll/typing.mp4",
+   "what": "Hands typing on a laptop",
+   "beats": [
+    "first post",
+    "opened LinkedIn"
+   ]
+  },
+  "cafe_phone": {
+   "file": "broll/cafe_phone.mp4",
+   "what": "Looks at his phone in a cafe",
+   "beats": [
+    "first post",
+    "someone gave me a chance"
+   ]
+  },
+  "curtain": {
+   "file": "broll/curtain.mp4",
+   "what": "Backstage, walks out through the curtain",
+   "beats": [
+    "chance to be a speaker"
+   ]
+  },
+  "stage_green": {
+   "file": "broll/stage_green.mp4",
+   "what": "On stage, audience in the foreground",
+   "beats": [
+    "speaker",
+    "stages"
+   ]
+  },
+  "conference": {
+   "file": "broll/conference.mp4",
+   "what": "Speaking at a conference, maroon suit",
+   "beats": [
+    "stages in multiple countries"
+   ]
+  },
+  "ballroom": {
+   "file": "broll/ballroom.mp4",
+   "what": "Big ballroom stage, side angle",
+   "beats": [
+    "stages",
+    "multiple countries"
+   ]
+  },
+  "hero_crowd": {
+   "file": "broll/hero_crowd.mp4",
+   "what": "Back view toward a huge seated hall",
+   "beats": [
+    "thousands of founders"
+   ]
+  },
+  "teaching": {
+   "file": "broll/teaching.mp4",
+   "what": "Teaching a workshop with a headset",
+   "beats": [
+    "trainer",
+    "trained founders"
+   ]
+  },
+  "workshop_laptop": {
+   "file": "broll/workshop_laptop.mp4",
+   "what": "Typing at the front of a workshop room",
+   "beats": [
+    "trainer",
+    "had to learn"
+   ]
+  },
+  "zoom_grid": {
+   "file": "broll/zoom_grid.mp4",
+   "what": "Online cohort on a big Zoom grid",
+   "beats": [
+    "thousands of founders"
+   ]
+  },
+  "sr_banner": {
+   "file": "broll/sr_banner.mp4",
+   "what": "At the Success Resources / Kiyosaki banner",
+   "beats": [
+    "Success Resources",
+    "Kiyosaki"
+   ]
+  }
+ },
+ "not_bundled": [
+  "newborn photo of his daughter (private: ask Danny for the original if he wants it in a film)"
+ ]
+}
