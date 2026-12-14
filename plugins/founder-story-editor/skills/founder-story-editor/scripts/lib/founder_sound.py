@@ -281,7 +281,7 @@ def prepare(args):
                 # At 48 kHz afftdn has 1,200 samples of lookahead. Pad the tail before filtering
                 # and remove the startup delay so speech, picture and word anchors stay aligned.
                 "apad=pad_dur=0.05,highpass=f=75,afftdn=nr=9:nf=-42:tn=1,"
-                "acompressor=threshold=0.1:ratio=2:attack=12:release=140,loudnorm=I=-16:LRA=9:TP=-1.5,"
+                "acompressor=threshold=0.1:ratio=2:attack=12:release=140,loudnorm=I=-14:LRA=9:TP=-1.5,"
                 "aresample=48000,atrim=start_sample=1200,asetpts=PTS-STARTPTS,apad",
             ]
         cmd += [

@@ -26,9 +26,25 @@ def included():
     return HOUSE.parent / "clients"
 
 
+def user_default():
+    return library().parent / "default-brand.json"
+
+
 def default_id():
-    config = included() / "default.json"
-    return json.loads(config.read_text()) if config.is_file() else HOUSE_ID
+    """The founder's own choice from setup wins; a packaged edition's default comes next."""
+    for config in (user_default(), included() / "default.json"):
+        if config.is_file():
+            return json.loads(config.read_text())
+    return HOUSE_ID
+
+
+def set_default(spec):
+    if str(spec) != HOUSE_ID:
+        unpack(resolve(spec))
+    target = user_default()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(str(spec)) + "\n")
+    return target
 
 
 def catalog():
