@@ -41,7 +41,7 @@ def sc_screen(s, b):
     url / title (window bar text), zooms [{at, z, x, y}] (push onto a region), rings [{at, box [x, y, w, h] 0-1, t1?}]
     (accent ring + dim around a region), ring_dim (.28), ring_xfade, clicks [{at, x, y}] (cursor click ripples),
     chip {text, at, logo?} (accent label at the bottom of the window), lift."""
-    t0, t1 = b["t0"], b["t1"]; i = s.id("scr")
+    t0, t1 = s.at(b["t0"]), s.at(b["t1"]); b["t0"], b["t1"] = t0, t1; i = s.id("scr")   # times may be spoken words
     frame = b.get("frame", "browser"); lift = b.get("lift", 0)
     l, tp, w, h = b.get("box", [300, 220, 480, 900] if frame == "phone" else [60, 330, 960, 640]); tp -= lift
     bar = 0 if frame in ("phone", "none") else 64

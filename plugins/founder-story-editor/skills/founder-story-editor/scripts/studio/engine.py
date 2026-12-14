@@ -904,13 +904,13 @@ def mix(spec, sp):
     if not Path(video).exists(): raise SystemExit("render first: " + video)
     Path(final).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=7", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                    "-af", "loudnorm=I=-14:TP=-2:LRA=7,alimiter=limit=0.76:attack=2:release=60:level=false", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-profile:v", "high", "-pix_fmt", "yuv420p",
                     "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                     "-movflags", "+faststart", "-shortest", final], check=True)
     if spec.get("out_nomusic"):   # voice + sfx only (add a platform sound in the app)
         out2 = np.zeros((n, 2)); out2[:] = v[:, :2] if v.shape[1] > 1 else np.repeat(v, 2, 1); add_sfx(out2)
         wav2 = sp.with_suffix(".mix2.wav"); sf.write(wav2, out2, SR); f2 = rel(spec["out_nomusic"]); Path(f2).parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", str(wav2), "-map", "0:v", "-map", "1:a", "-af", "loudnorm=I=-14:TP=-1.5:LRA=7",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", str(wav2), "-map", "0:v", "-map", "1:a", "-af", "loudnorm=I=-14:TP=-2:LRA=7,alimiter=limit=0.76:attack=2:release=60:level=false",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-shortest", f2], check=True)
         wav2.unlink()
     wav.unlink()
