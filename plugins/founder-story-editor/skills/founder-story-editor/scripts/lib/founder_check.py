@@ -121,7 +121,7 @@ def check(film, state=None, platform="reels"):
             off = abs(lufs - rules["lufs"])
             add("PASS" if off <= 1.5 else "WARN" if off <= 3 else "FAIL", f"loudness {lufs:.1f} LUFS (target {rules['lufs']:.0f})")
         if peak is not None:
-            add("PASS" if peak <= rules["peak"] + 0.3 else "WARN", f"true peak {peak:.1f} dBFS")
+            add("PASS" if peak <= rules["peak"] + 0.05 else "WARN", f"true peak {peak:.1f} dBTP (max {rules['peak']:.0f})")
     else:
         add("FAIL", "no audio track")
     if state:

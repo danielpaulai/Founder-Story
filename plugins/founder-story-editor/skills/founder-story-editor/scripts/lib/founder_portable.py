@@ -22,9 +22,25 @@ from .founder_tools import probe, sh
 W, H = 1080, 1920
 
 
+def tidy_words(words):
+    """Caption hygiene after cuts: rejoin split tokens ("in" "-laws") and capitalise a sentence start."""
+    out = []
+    for word in words:
+        text = word["w"].strip()
+        if not text:
+            continue
+        if out and text.startswith("-") and len(text) > 1:
+            out[-1] = dict(out[-1], w=out[-1]["w"] + text, e=word["e"])
+            continue
+        if (not out or out[-1]["w"].endswith((".", "!", "?"))) and text[0].islower():
+            text = text[0].upper() + text[1:]
+        out.append(dict(word, w=text))
+    return out
+
+
 def word_captions(words, compact=False):
     groups, group = [], []
-    for word in words:
+    for word in tidy_words(words):
         if group and (
             word["s"] - group[-1]["e"] > 0.48
             or len(group) >= (4 if compact else 6)
@@ -129,6 +145,7 @@ def overlay_track(
     """Emit only pictures at visual changes. The concat input runs on the same frame clock as the take."""
     count = max(1, round(duration * FPS))
     presentation = presentation or {}
+    words = tidy_words(words)
     text_style = presentation.get("text") if spoken else None
     variation = presentation.get("variation", "classic")
     if spoken and variation in ("story-collage", headline.NAME):
@@ -509,9 +526,12 @@ def composite(source, overlays, scenes, music, spoken, duration, profile, draft,
             filters.append(
                 f"[{index}:a:0]volume=0.1[bed];[0:a:0][bed]amix=inputs=2:duration=first:normalize=0[mix]"
             )
+    if spoken and music:
+        # a sample-peak ceiling 1.6 dB under full scale keeps the encoded true peak at or below -1 dBTP
+        filters.append("[mix]alimiter=limit=0.83:attack=2:release=60:level=false[mixout]")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[out]"]
     if spoken or music:
-        audio = "[mix]" if spoken and music else ("0:a:0" if spoken else f"{index}:a:0")
+        audio = "[mixout]" if spoken and music else ("0:a:0" if spoken else f"{index}:a:0")
         cmd += ["-map", audio, "-c:a", "aac", "-b:a", "192k"]
     if matched_sdr:
         cmd += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
@@ -553,7 +573,7 @@ def render(directory, state, mode, draft, scenes, backgrounds, cards, seconds, m
                 raise ValueError("The take changed. Reattach the recording before rendering.")
             duration = take["probe"]["duration"]
             if variation == headline.NAME:
-                rows = headline.phrases(take["words"])
+                rows = headline.phrases(tidy_words(take["words"]))
             else:
                 compact = bool(presentation.get("text") or state.get("native_text") or variation == "story-collage")
                 rows = word_captions(take["words"], compact=compact)

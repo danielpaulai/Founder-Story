@@ -64,6 +64,7 @@ class Canvas:
         self.W, self.H = SIZES[layout]
         self.layout = layout
         accent, ink, paper = rgb(profile["accent"]), rgb(profile["ink"]), rgb(profile["paper"])
+        self.light, self.ink, self.SEAM = theme != "dark", ink, 836
         if theme == "dark":
             self.bg, self.fg, self.soft = ink, paper, mix(ink, paper, 0.22)
         else:
@@ -78,7 +79,7 @@ class Canvas:
         if layout == "full":
             self.box = (96, 250, self.W - 96, 1000)
         elif layout == "split":
-            self.box = (72, 64, self.W - 72, 820)
+            self.box = (72, 64, self.W - 72, 810)
         else:
             self.box = (80, 80, self.W - 80, self.H - 120)
         self._fonts = {}
@@ -100,6 +101,11 @@ class Canvas:
         return image, draw
 
     def finish(self, image):
+        if self.layout == "split" and self.light:
+            # spoken captions sit on the seam (y about 850-990): give white caption text a dark band to stand on
+            draw = ImageDraw.Draw(image)
+            draw.rectangle((0, S(self.SEAM), S(self.W), S(self.H)), fill=self.ink)
+            draw.rectangle((0, S(self.SEAM), S(self.W), S(self.SEAM + 4)), fill=self.accent)
         return image.resize((self.W, self.H), Image.LANCZOS)
 
 
@@ -341,7 +347,8 @@ def draw_crossout(draw, c, spec, t, beats):
         strike = clamp((t - beats[i] - 0.35) / 0.3)
         if strike > 0:
             lx = (x0 + x1) / 2 - width / 2 - 14
-            line(draw, [(lx, cy + 4), (lx + (width + 28), cy - 6)], c.accent, 10, ease_out(strike))
+            # one accent per frame: strikes in ink, only the last one in the brand colour
+            line(draw, [(lx, cy + 4), (lx + (width + 28), cy - 6)], c.accent if i == n - 1 else c.fg, 10, ease_out(strike))
 
 
 def draw_counter(draw, c, spec, t, beats):
@@ -412,11 +419,12 @@ def draw_stats(draw, c, spec, t, beats):
         h = gap * 0.8
         box = (x0, cy - h / 2 * s, x1, cy + h / 2 * s)
         draw.rounded_rectangle(tuple(S(v) for v in box), S(28), fill=c.soft)
-        draw.rounded_rectangle((S(x0), S(box[1]), S(x0 + 14), S(box[3])), S(7), fill=c.accent)
+        last = i == n - 1
+        draw.rounded_rectangle((S(x0), S(box[1]), S(x0 + 14), S(box[3])), S(7), fill=c.accent if last else c.muted)
         if p > 0.3:
             a = clamp((p - 0.3) / 0.5)
             nfont = fit(draw, number, c, "heading", min(96, int(h * 0.55)), (x1 - x0) * 0.46, 800)
-            put(draw, (x0 + 50, cy), number, nfont, c.accent, "lm", a, c.soft)
+            put(draw, (x0 + 50, cy), number, nfont, c.accent if last else c.fg, "lm", a, c.soft)
             lfont = fit(draw, label, c, "heading", 42, (x1 - x0) * 0.46, 650)
             put(draw, (x0 + (x1 - x0) * 0.5, cy), label, lfont, c.fg, "lm", a, c.soft)
 
