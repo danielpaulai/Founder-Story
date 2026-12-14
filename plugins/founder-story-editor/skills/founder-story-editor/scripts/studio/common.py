@@ -47,11 +47,19 @@ def _dark_mark(p):
         return False
 
 
+def has_logo():
+    return not (proj() / "assets" / "brand" / ".no-logo").exists()
+
+
 def logo_path(name, dark=True):
     if name == "brand":
         p = proj() / "assets" / "brand" / "logo.png"
-        if not p.exists():
-            raise SystemExit("logo:brand: this brand kit has no logo.png")
+        if not p.exists():      # the logo is optional: a transparent 1 px stand-in keeps every scene building
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                                        "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082"))
+            (p.parent / ".no-logo").touch()
+            print("WARN this brand kit has no logo: the handle is shown instead")
         return p
     p, pw = LOGOS / (name + ".png"), LOGOS / (name + "_white.png")
     if dark and pw.exists() and p.exists() and _dark_mark(p):

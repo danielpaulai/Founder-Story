@@ -60,7 +60,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:__BG__}
 .vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 55%,rgba(0,0,0,__VIG__))}
 .grain{position:absolute;inset:0;opacity:__GRAIN__;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #fw{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;z-index:5;clip-path:inset(0px round 0px)}
-#fw video{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#fw video{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;filter:__GRADE__}
 #fwring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6}
 .scene{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:3;opacity:0}
 .over{z-index:8}
@@ -210,6 +210,7 @@ def prepare_proj(proj, profile, files):
         lp = proj / "assets" / "brand" / "logo.png"
         if not lp.exists() or lp.read_bytes() != files["logo.png"]:
             lp.write_bytes(files["logo.png"])
+        (proj / "assets" / "brand" / ".no-logo").unlink(missing_ok=True)
     return names
 
 
@@ -734,6 +735,9 @@ class Reel:
                "poem": '{opacity:0,y:6,filter:"blur(6px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.42,ease:"power2.out"',
                "subtitle": '{opacity:0},{opacity:1,duration:.08,ease:"none"'}.get(mode,
               '{opacity:0,y:14,scale:.96},{opacity:1,y:0,scale:1,duration:.12,ease:"power2.out"')
+        # an entrance never outlasts its caption (a 0.42 s fade on a 0.3 s chunk kept two captions on screen)
+        cap_d = max(.05, (t1 - t0) * .45)
+        ent = re.sub(r"duration:([0-9.]+)", lambda m: f"duration:{min(float(m.group(1)), cap_d):.2f}", ent)
         s.T(f'tl.fromTo("#{i}",{ent}}},{t0:.3f});tl.set("#{i}",{{opacity:0}},{t1:.3f});')
         ca = s.w["cap_acc"]
         for j, w in enumerate(c):                                                  # active word lights as it is SAID
@@ -776,10 +780,19 @@ class Reel:
     def build(s):
         sp = s.spec; w = s.w
         names = prepare_proj(s.proj, s.profile, s.files)
+        s.skipped = []
         for b in sp["beats"]:
             s._lift = b.get("lift", 0)
             fn = scene_fn(b["type"])
-            fn(s, b)
+            nb, nj, ne, nt = len(s.body), len(s.js), len(s.ev), len(s.texts)
+            try:
+                fn(s, b)
+            except (SystemExit, KeyError, FileNotFoundError, ValueError) as err:
+                # an optional or mistyped input (a missing photo, a word not in the transcript, a missing key) must not
+                # stop the film: undo the half-built beat, warn, and keep going. Hard-rule gates are not caught here.
+                del s.body[nb:], s.js[nj:], s.ev[ne:], s.texts[nt:]
+                s.skipped.append(f'{b.get("type")} at {b.get("t0", b.get("t", "?"))}: {err}')
+                print(f"WARN beat skipped ({b.get('type')} at {b.get('t0', b.get('t', '?'))}): {err}")
         st = sp.get("caption_style"); s._hcap = round(s.LOOKS2[st]["h"] * 1.15) if st else 118
         ents = []   # (t, mode, card geometry after it) for auto_angles
         for f in sp.get("face_track", []):
@@ -803,10 +816,11 @@ class Reel:
         world = f'<div class="full" id="world">{blobs}{"<div class=gridbg id=gb></div>" if w["grid"] else ""}</div>'
         hw = min(900, max(500, int(s.profile.get("heading_weight", 700))))
         panel = cmix(w["dark"], "#000000", .15)
+        fl = sp.get("film_look") or {}     # the edit style's grain / vignette / whole-film grade
         rep = {"__FONTS__": font_css(names) if names else font_css({"body": "none", "italic": "none", "heading": "none"}),
                "__BG__": w["bg"], "__INK__": w["ink"], "__MUTE__": w["mute"], "__ACC__": w["acc"], "__CAPACC__": w["cap_acc"],
                "__ONCAP__": C.ON_ACC if w["cap_acc"] == w["acc"] else "#FFFFFF", "__DARK__": w["dark"], "__LINE__": w["line"],
-               "__GRAIN__": str(w["grain"]), "__VIG__": ".12" if w["light"] else ".55", "__HW__": str(hw),
+               "__GRADE__": fl.get("grade") or "none", "__GRAIN__": str(fl.get("grain", w["grain"])), "__VIG__": str(fl.get("vig", ".12" if w["light"] else ".55")), "__HW__": str(hw),
                "__PANEL62__": rgba(panel, .62), "__PANEL72__": rgba(panel, .72), "__PANEL74__": rgba(panel, .74),
                "__WASH1__": rgba(cmix(w["acc"], "#FFFFFF", .5), .8), "__WASH2__": rgba(w["acc"], .65)}
         css = CSS
@@ -836,6 +850,7 @@ window.__timelines=window.__timelines||{{}};window.__timelines["reel"]=tl;
 </script></body></html>"""
         (s.proj / "index.html").write_text(doc)
         json.dump(sorted(s.ev, key=lambda e: e["t"]), open(s.sp.with_suffix(".events.json"), "w"), indent=0)
+        if getattr(s, "skipped", None): print(f"WARN {len(s.skipped)} beat(s) skipped, the film still built: fix them for the final if they matter")
         print("built", s.proj / "index.html", f"({s.wname}, {len(sp['beats'])} beats, {len(s.js)} js lines, {len(s.ev)} sfx events)")
         return s.readcheck() & s.layoutcheck()
 
@@ -932,9 +947,15 @@ def mix(spec, sp):
     SR = 48000; sp = Path(sp).resolve()
     rel = lambda p: p if os.path.isabs(p) else str((sp.parent / p).resolve())
     v, sr = sf.read(rel(spec["voice"]), always_2d=True)
-    if sr != SR: raise SystemExit("voice must be 48 kHz (studio prep writes voice48.wav)")
+    if sr != SR:     # resample instead of stopping
+        tmpv = sp.with_suffix(".voice48.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", rel(spec["voice"]), "-ar", str(SR), str(tmpv)], check=True)
+        v, sr = sf.read(tmpv, always_2d=True); print(f"WARN voice was {sr} Hz: resampled to 48 kHz")
     n = len(v); out = np.zeros((n, 2)); out[:, :2] = v[:, :2] if v.shape[1] > 1 else np.repeat(v, 2, 1)
     m = spec.get("music")
+    if m and not (m.get("track") and Path(rel(m["track"])).exists()):
+        print(f"WARN music track not found ({m.get('track')!r}): mixing voice + sound effects only; add a track and run mix again")
+        m = None
     if m:
         tmp = sp.with_suffix(".music.wav")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(m.get("offset", 0)), "-i", rel(m["track"]), "-t", str(spec["dur"] + 1), "-ar", str(SR), "-ac", "2", str(tmp)], check=True)
@@ -947,7 +968,9 @@ def mix(spec, sp):
         g[-int(1.0 * SR):] *= np.linspace(1, 0, int(1.0 * SR))
         out[:len(mu)] += mu * g[:len(mu), None]
         tmp.unlink()
-    ev = json.load(open(sp.with_suffix(".events.json")))
+    evf = sp.with_suffix(".events.json")
+    ev = json.load(open(evf)) if evf.exists() else []     # sound effects are optional: none listed -> voice (+ music) only
+    if not evf.exists(): print("WARN no sound-effect list (build writes it): mixing without sound effects")
 
     def add_sfx(buf):
         last = -9

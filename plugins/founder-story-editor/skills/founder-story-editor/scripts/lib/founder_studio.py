@@ -366,6 +366,9 @@ def run_lane(args):
         if st["auto_angles"]: sp.setdefault("auto_angles", True)
         spf.write_text(_json.dumps(sp, indent=1))
         print(f"style {args.style}: {st['caption_style']} captions, {world}, hook {st['hook']}; brief: edit.py studio edit-styles {args.style}")
+        if args.kit and not (KITS / args.kit / "kit.json").is_file():   # a kit is optional: never stop prep for it
+            print(f"WARN no kit {args.kit!r}: continuing with the founder's own photos and clips")
+            args.kit = None
         if args.kit:
             src = kit_dir(args.kit)
             out = Path(args.out) if args.out else Path(args.project) / "studio"

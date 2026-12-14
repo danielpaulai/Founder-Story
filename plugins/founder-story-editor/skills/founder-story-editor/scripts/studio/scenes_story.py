@@ -2,7 +2,7 @@
 word, a black-and-white grade on the loss line, stacked panels ("NO PLAN / NO NICHE / NO CLIENTS") and a fast proof
 montage with labels. Every colour comes from the world (C.*) at build time."""
 from pathlib import Path
-from .common import C, esc, J, P, asset, _Rnd
+from .common import C, esc, J, P, asset, _Rnd, has_logo
 from .scenes_media import _probe
 
 VIDEO = (".mp4", ".mov", ".webm", ".m4v")
@@ -34,13 +34,16 @@ def sc_brandmark(s, b):
     white [[t0, t1], ...] (spans where the mark turns white, e.g. over a red flash), hide [[t0, t1], ...]."""
     t0 = b.get("t0", 0); t1 = b.get("t1", s.spec["dur"]); h = b.get("h", 68); i = s.id("bm")
     src = asset(s, b.get("logo", "logo:brand"))
+    if b.get("logo", "logo:brand") == "logo:brand" and not has_logo():
+        src = None              # the logo is optional: no logo -> the handle alone, in the brand accent
     handle = s.profile.get("handle") if b.get("handle", True) else ""
-    hd = (f'<span style="font-family:\'IT\';font-weight:700;font-size:{round(h * .44)}px;letter-spacing:-.01em;color:#fff;'
-          f'text-shadow:0 2px 10px rgba(0,0,0,.45);margin-left:{round(h * .26)}px">{esc(handle)}</span>') if handle else ""
+    if not src and not handle: handle = s.profile.get("name") or ""
+    hd = (f'<span style="font-family:\'IT\';font-weight:{800 if not src else 700};font-size:{round(h * (.6 if not src else .44))}px;letter-spacing:-.01em;color:{C.ACC if not src else "#fff"};'
+          f'text-shadow:0 2px 10px rgba(0,0,0,.45);margin-left:{round(h * .26) if src else 0}px">{esc(handle)}</span>') if handle else ""
     white0 = "brightness(0) invert(1)" if s.wname == "brand-red" else "none"
     s.body.append(f'<div id="{i}" style="position:absolute;left:{b.get("x", 52)}px;top:{b.get("y", 64)}px;z-index:40;display:flex;'
                   f'align-items:center;opacity:0;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))">'
-                  f'<img id="{i}m" src="{src}" style="height:{h}px;width:auto;filter:{white0}">{hd}</div>')
+                  + (f'<img id="{i}m" src="{src}" style="height:{h}px;width:auto;filter:{white0}">' if src else f'<span id="{i}m"></span>') + f'{hd}</div>')
     s.T(f'tl.fromTo("#{i}",{{opacity:0,x:-14}},{{opacity:1,x:0,duration:.4,ease:"power3.out",immediateRender:false}},{P(t0):.3f});'
         f'tl.to("#{i}",{{opacity:0,duration:.2}},{P(t1 - .2):.3f});')
     for a, z in b.get("white", []):
@@ -180,8 +183,8 @@ def sc_grade(s, b):
     t0, t1 = s.at(b["t0"]), s.at(b["t1"]); i = s.id("gr")
     f = {"mono": "grayscale(1) contrast(1.18) brightness(.9)", "desat": "saturate(.45) contrast(1.08) brightness(.94)",
          "dim": "saturate(.35) brightness(.72) contrast(1.05)"}[b.get("look", "mono")]
-    s.T(f'tl.fromTo("#fv",{{filter:"grayscale(0) contrast(1) brightness(1)"}},{{filter:"{f}",duration:{b.get("ease_in", .25)},ease:"power2.out",immediateRender:false}},{P(t0):.3f});'
-        f'tl.set("#fv",{{filter:"none"}},{t1:.3f});')
+    s.T(f'tl.fromTo("#fv",{{filter:"{(s.spec.get("film_look") or {}).get("grade") or "none"}"}},{{filter:"{f}",duration:{b.get("ease_in", .25)},ease:"power2.out",immediateRender:false}},{P(t0):.3f});'
+        f'tl.set("#fv",{{filter:"{(s.spec.get("film_look") or {}).get("grade") or "none"}"}},{t1:.3f});')   # back to the style grade
     if b.get("flash", True):
         warm1 = "rgba(255,196,140,.85)"; warm2 = C.A(.45)
         s.body.append(f'<div id="{i}" style="position:absolute;inset:0;z-index:14;opacity:0;pointer-events:none;mix-blend-mode:screen;'
